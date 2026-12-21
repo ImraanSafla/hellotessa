@@ -39,3 +39,25 @@
   .pointer-up { right: 12px; }
   .thumbs { grid-template-columns: repeat(2, var(--t-size-square)); }
 }
+
+/* phone pop-ups: cards just above the toolbar, pointer to their button, handle bar and close */
+@media (max-width: 767px) {
+  .anchor-bar { flex: 1; min-width: 0; position: static; display: flex; }
+  .pop-bar { left: 0; right: 0; translate: none; margin-bottom: 14px; }
+  .pop-bar .pop-card { padding: 12px 18px 20px; border-radius: var(--t-r-popup-phone); display: flex; flex-direction: column; gap: 12px; transform-origin: var(--px, 50%) 100%; }
+  .pointer-bar { left: calc(var(--px, 50%) - 8px); transform: rotate(45deg); }
+  .pop-top { position: relative; height: 22px; display: flex; justify-content: center; align-items: flex-start; }
+  .handle { width: 36px; height: 5px; margin-top: 2px; border-radius: 3px; background: var(--t-tick); }
+  .pop-x { position: absolute; right: -8px; top: -8px; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--t-button); color: var(--t-ink); display: flex; align-items: center; justify-content: center; }
+  .pop-x svg { width: 16px; height: 16px; stroke-width: 2.2; }
+  /* the hit area of the close button reaches 44px */
+  .pop-x::after { content: ""; position: absolute; inset: -4px; }
+
+  .speed-grid { grid-template-rows: 36px repeat(3, var(--t-size-square)); justify-content: space-between; column-gap: 0; row-gap: 12px; }
+  .speed-info { grid-column: 1 / span 3; flex-direction: column; align-items: center; justify-content: center; margin: 0; }
+  .saves { font-size: 16px; }
+  .read-in { font-size: 12px; margin-top: 2px; }
+  .dial { grid-row: 1 / span 4; }
+  .sp-now { font-size: 28px; }
+  .toast { top: max(16px, env(safe-area-inset-top)); }
+}

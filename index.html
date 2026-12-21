@@ -68,7 +68,32 @@ try {
         <button type="button" class="b tb pp" id="pasteBtn" aria-label="Paste &amp; Play" data-tip="Paste &amp; Play" data-key="⇧⌘V"><span data-i="paste"></span></button>
         <button type="button" class="b tb play" id="playBtn" aria-label="Play" data-tip="Play" data-key="Space"><span data-i="play"></span></button>
         <span class="sep only-desk" aria-hidden="true"></span>
-        <button type="button" class="b tb speed" id="speedBtn" aria-label="Speed" aria-haspopup="dialog" data-tip="Speed" data-key="↑↓"><span id="speedLabel">1.5x</span></button>
+        <div class="anchor anchor-bar">
+          <button type="button" class="b tb speed" id="speedBtn" aria-label="Speed" aria-haspopup="dialog" aria-expanded="false" data-tip="Speed" data-key="↑↓"><span id="speedLabel">1.5x</span></button>
+          <div class="pop pop-bar" id="speedPop" role="dialog" aria-label="Speed" hidden>
+            <div class="pop-card">
+              <div class="pop-top only-phone"><span class="handle" aria-hidden="true"></span><button type="button" class="pop-x tb" data-close aria-label="Close"><span data-i="close"></span></button></div>
+              <div class="speed-grid">
+                <div class="speed-info"><span class="saves" id="spSaves"></span><span class="read-in" id="spReadIn"></span></div>
+                <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Speed dial" aria-valuemin="0.8" aria-valuemax="3.5" aria-valuenow="1.5">
+                  <span class="dial-fill" id="dialFill"></span>
+                  <span class="dial-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                  <span class="dial-knob" id="dialKnob"></span>
+                </div>
+                <button type="button" class="sq tb sq-sign" id="spMinus" aria-label="Slower">&minus;</button>
+                <div class="sp-now" id="spNow">1.5x</div>
+                <button type="button" class="sq tb sq-sign" id="spPlus" aria-label="Faster">+</button>
+                <button type="button" class="sq tb" data-speed="0.8">0.8x</button>
+                <button type="button" class="sq tb" data-speed="1">1x</button>
+                <button type="button" class="sq tb" data-speed="1.2">1.2x</button>
+                <button type="button" class="sq tb" data-speed="1.5">1.5x</button>
+                <button type="button" class="sq tb" data-speed="2">2x</button>
+                <button type="button" class="sq tb" data-speed="2.5">2.5x</button>
+              </div>
+              <span class="pointer pointer-bar" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
         <button type="button" class="b tb only-desk" id="voiceBtn" aria-label="Voice: Maeve" data-tip="Voice: Maeve" data-key="V"><span data-i="voice"></span></button>
         <span class="sep only-desk" aria-hidden="true"></span>
         <button type="button" class="b tb only-desk" id="cleanBtn" aria-label="Clean" aria-haspopup="dialog" data-tip="Clean" data-key="C"><span data-i="clean"></span></button>

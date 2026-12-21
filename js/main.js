@@ -4,6 +4,9 @@ import { oceanMarble, pauseOceanTurbulence } from "./ocean-marble.js";
 import { settings, setSettings } from "./settings.js";
 import { applyLayout, phoneQuery, isPhone } from "./layout.js";
 import { togglePop, closePop, isOpen } from "./popups.js";
+import { createPlayer } from "./player.js";
+import { createReader, fmtSpeed } from "./highlight.js";
+import { createSpeed } from "./speed.js";
 
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
@@ -23,6 +26,17 @@ export function icon(name) {
 }
 function fillIcons(scope = document) {
   scope.querySelectorAll("[data-i]").forEach(el => el.replaceChildren(icon(el.dataset.i)));
+}
+
+// ---------- a brief note at the top (speed changes from the keyboard, paste problems) ----------
+let toastEl = null, toastTimer = 0;
+function toast(text, ms = 1400) {
+  toastEl?.remove();
+  toastEl = document.createElement("div");
+  toastEl.className = "toast"; toastEl.setAttribute("role", "status"); toastEl.textContent = text;
+  document.body.append(toastEl);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl?.remove(); toastEl = null; }, ms);
 }
 
 // ---------- theme ----------
@@ -68,11 +82,16 @@ function drawThumbs() {
     inner.style.flexDirection = dir;
     inner.innerHTML = [...order].map(c => `<i class="${c}"></i>`).join("");
     b.append(inner);
-    b.addEventListener("click", () => { setSettings({ layout: id }); applyLayout(); placeGlow(); drawThumbs(); closePop(); });
+    b.addEventListener("click", () => { setSettings({ layout: id }); relayout(); drawThumbs(); closePop(); });
     return b;
   }));
 }
 function toggleLayoutPop() { drawThumbs(); togglePop($("layoutPop"), $("layoutBtn")); }
+function relayout() {
+  applyLayout();
+  $("barWrap").dataset.pos = isPhone() ? "bottom" : settings.toolbar;
+  placeGlow();
+}
 
 // ---------- scratchpad tabs and word count (editing tools arrive in a later stage) ----------
 const notes = [{ name: "Note 1", text: "" }];
@@ -92,12 +111,75 @@ function countWords() {
 }
 $("pad").addEventListener("input", () => { notes[active].text = $("pad").value; countWords(); });
 
-// ---------- toolbar labels from settings ----------
-const fmtSpeed = s => `${Number(s.toFixed(1))}x`;
-function drawToolbar() {
-  $("speedLabel").textContent = fmtSpeed(settings.speed);
+// ---------- playback ----------
+const player = createPlayer({ speed: settings.speed, voice: settings.voice });
+createReader(player, {
+  read: $("read"), empty: $("readEmpty"), fill: $("fill"), knob: $("knob"),
+  progress: $("progress"), left: $("left"), saved: $("saved"),
+});
+const speed = createSpeed(player, { onChange: s => setSettings({ speed: s }) });
+
+let shownPlaying = null;
+player.on(st => {
+  document.body.classList.toggle("reading", st.playing);
+  if (st.playing === shownPlaying) return;
+  shownPlaying = st.playing;
+  const b = $("playBtn"), label = st.playing ? "Pause" : "Play";
+  b.setAttribute("aria-label", label); b.dataset.tip = label;
+  b.replaceChildren(icon(st.playing ? "pause" : "play"));
+});
+
+function play() {
+  if (!player.toggle() && player.empty) toast("Paste something and press play");
+}
+
+// Paste & Play: reads the clipboard into the playback box and starts at once.
+// (Clean and Auto clean join in a later stage.)
+async function pasteAndPlay() {
+  let text = "";
+  try {
+    if (!navigator.clipboard?.readText) throw new Error("no clipboard");
+    text = await navigator.clipboard.readText();
+  } catch {
+    toast("Your browser blocked pasting. Paste into the box instead.", 3200);
+    $("read").focus();
+    return;
+  }
+  if (!text.trim()) { toast("Nothing to paste."); return; }
+  loadAndPlay(text);
+}
+function loadAndPlay(text) {
+  player.load(text);
+  player.play();
+}
+// Cmd+V (Ctrl+V) anywhere outside the scratchpad does the same, which is also the way round a blocked clipboard
+document.addEventListener("paste", e => {
+  if (typing(e.target)) return;
+  const text = e.clipboardData?.getData("text/plain") || "";
+  e.preventDefault();
+  if (!text.trim()) { toast("Nothing to paste."); return; }
+  loadAndPlay(text);
+});
+
+function swapVoice() {
+  const v = settings.voice === "Maeve" ? "Russell" : "Maeve";
+  setSettings({ voice: v });
+  player.setVoice(v);
+  drawVoice();
+  toast(v);
+}
+function drawVoice() {
   $("voiceBtn").setAttribute("aria-label", `Voice: ${settings.voice}`);
   $("voiceBtn").dataset.tip = `Voice: ${settings.voice}`;
+}
+
+function toggleSpeedPop() {
+  if (isPhone()) { // point at the Speed button
+    const bar = $("bar").getBoundingClientRect(), b = $("speedBtn").getBoundingClientRect();
+    $("speedPop").style.setProperty("--px", `${Math.round(b.left + b.width / 2 - bar.left)}px`);
+  }
+  speed.draw();
+  togglePop($("speedPop"), $("speedBtn"));
 }
 
 // ---------- living background: sits behind what you're busy with (eases there in the motion stage) ----------
@@ -114,7 +196,7 @@ const tip = $("tip");
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 let tipTimer;
 function showTip(el) {
-  if (!el.dataset.tip || isPhone()) return;
+  if (!el.dataset.tip || isPhone() || el.getAttribute("aria-expanded") === "true") return;
   const key = el.dataset.key ? (isMac ? el.dataset.key : el.dataset.key.replace("⌘", "Ctrl+").replace("⇧", "Shift+").replace("↩", "Enter")) : "";
   tip.replaceChildren(el.dataset.tip);
   if (key) { const k = document.createElement("kbd"); k.textContent = key; tip.append(k); }
@@ -136,37 +218,50 @@ document.addEventListener("focusout", hideTip);
 document.addEventListener("pointerdown", hideTip);
 document.addEventListener("scroll", hideTip, true);
 
-// ---------- keyboard (only when not typing in a text box) ----------
-const typing = el => el && (el.tagName === "TEXTAREA" || el.tagName === "INPUT" || el.isContentEditable);
+// ---------- keyboard: shortcuts only when not typing in a text box ----------
+function typing(el) { return !!el && (el.tagName === "TEXTAREA" || el.tagName === "INPUT" || el.isContentEditable); }
+const PRESETS = [0.8, 1, 1.2, 1.5, 2, 2.5];
 document.addEventListener("keydown", e => {
+  // Paste & Play works from anywhere, even while typing
+  if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "v") { e.preventDefault(); pasteAndPlay(); return; }
   if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
-  const k = e.key.toLowerCase();
-  if (k === "l") { e.preventDefault(); toggleLayoutPop(); }
-  else if (k === "d") { e.preventDefault(); toggleTheme(); }
+  const k = e.key, onControl = e.target.closest?.("button, [role=slider], [role=radio], a");
+  if ((k === " " && !onControl) || k.toLowerCase() === "k") { e.preventDefault(); play(); }
+  else if (k === "ArrowRight") { e.preventDefault(); player.next(); }
+  else if (k === "ArrowLeft") { e.preventDefault(); player.prev(); }
+  else if (k === "ArrowUp" || k === "]") { e.preventDefault(); toast(fmtSpeed(speed.set(speed.value + 0.1))); }
+  else if (k === "ArrowDown" || k === "[") { e.preventDefault(); toast(fmtSpeed(speed.set(speed.value - 0.1))); }
+  else if (/^[1-6]$/.test(k)) { e.preventDefault(); toast(fmtSpeed(speed.set(PRESETS[k - 1], { now: true }))); }
+  else if (k.toLowerCase() === "v") { e.preventDefault(); swapVoice(); }
+  else if (k.toLowerCase() === "l") { e.preventDefault(); toggleLayoutPop(); }
+  else if (k.toLowerCase() === "d") { e.preventDefault(); toggleTheme(); }
 });
 
 // ---------- demo text (?demo) so the shell can be compared with the canvas boards ----------
+const DEMO = "Reading with your ears is a skill, and like any skill it gets quicker with practice. At first, a faster voice feels like a crowded street. Then, after a few minutes, your brain settles and the words fall into step.\n\nSharp little sounds are the real test. Think of crisp packets, sixth streets, scripts and scraps. If those stay clear, the rest usually will too.";
 function demo() {
-  const words = "At first, a faster voice feels like a crowded street.".split(" ")
-    .map(w => `<span class="w${w === "crowded" ? " now" : ""}">${w}</span>`).join(" ");
-  $("read").innerHTML =
-    `<p>Reading with your ears is a skill, and like any skill it gets quicker with practice. <span class="s now">${words}</span> Then, after a few minutes, your brain settles and the words fall into step.</p>` +
-    `<p>Sharp little sounds are the real test. Think of crisp packets, sixth streets, scripts and scraps. If those stay clear, the rest usually will too.</p>`;
-  $("fill").style.width = "38%"; $("knob").style.left = "38%"; $("knob").setAttribute("aria-valuenow", "38");
-  $("left").textContent = "6:40 left"; $("saved").textContent = "3:20 saved at 1.5x";
+  player.load(DEMO);
   notes.splice(0, 1, { name: "Homepage copy", text: "At first, a faster voice feels like a busy street. After a few minutes, your brain settles and the words fall into step." }, { name: "Email", text: "" });
   $("pad").value = notes[0].text;
 }
 
 // ---------- start ----------
 fillIcons();
-if (params.has("demo")) demo();
 applyTheme();
-drawToolbar();
+drawVoice();
+player.load(""); // draws the empty state and the times
+if (params.has("demo")) demo();
 drawTabs();
 countWords();
-applyLayout();
-placeGlow();
+relayout();
 $("themeBtn").addEventListener("click", toggleTheme);
 $("layoutBtn").addEventListener("click", toggleLayoutPop);
-phoneQuery.addEventListener("change", () => { drawMark(); if (isOpen($("layoutPop"))) drawThumbs(); placeGlow(); });
+$("playBtn").addEventListener("click", play);
+$("pasteBtn").addEventListener("click", pasteAndPlay);
+$("voiceBtn").addEventListener("click", swapVoice);
+$("speedBtn").addEventListener("click", toggleSpeedPop);
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closePop()));
+phoneQuery.addEventListener("change", () => { drawMark(); if (isOpen($("layoutPop"))) drawThumbs(); relayout(); });
+
+// for testing in the browser (not used by the app)
+window.__tessa = { player, speed, loadAndPlay };
