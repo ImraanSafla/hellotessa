@@ -1,5 +1,5 @@
 // Tessa: starts everything and wires the parts together.
-import { ICONS } from "./icons.js";
+import { icon } from "./icons-dom.js";
 import { oceanMarble, pauseOceanTurbulence } from "./ocean-marble.js";
 import { settings, setSettings } from "./settings.js";
 import { applyLayout, phoneQuery, isPhone } from "./layout.js";
@@ -7,6 +7,8 @@ import { togglePop, closePop, isOpen } from "./popups.js";
 import { createPlayer } from "./player.js";
 import { createReader, fmtSpeed } from "./highlight.js";
 import { createSpeed } from "./speed.js";
+import { createScratchpad } from "./scratchpad.js";
+import { cleanText } from "./clean.js";
 import { loadNatural, naturalVoice, unlockAudio, naturalStatus } from "./voice-natural.js";
 
 const $ = id => document.getElementById(id);
@@ -20,11 +22,7 @@ const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 export const reduceMotion = () => root.classList.contains("rm") || motionQuery.matches;
 
 // ---------- icons ----------
-export function icon(name) {
-  const t = document.createElement("template");
-  t.innerHTML = ICONS[name];
-  return t.content.firstElementChild;
-}
+
 function fillIcons(scope = document) {
   scope.querySelectorAll("[data-i]").forEach(el => el.replaceChildren(icon(el.dataset.i)));
 }
@@ -94,23 +92,17 @@ function relayout() {
   placeGlow();
 }
 
-// ---------- scratchpad tabs and word count (editing tools arrive in a later stage) ----------
-const notes = [{ name: "Note 1", text: "" }];
-let active = 0;
-function drawTabs() {
-  $("tabs").replaceChildren(...notes.map((n, i) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "tab tb"; b.setAttribute("role", "tab");
-    b.setAttribute("aria-selected", String(i === active)); b.textContent = n.name;
-    b.addEventListener("click", () => { notes[active].text = $("pad").value; active = i; $("pad").value = notes[i].text; drawTabs(); countWords(); });
-    return b;
-  }));
+// ---------- scratchpad ----------
+const scratch = createScratchpad({
+  tabsEl: $("tabs"), padsEl: $("pads"), countEl: $("count"), newBtn: $("newTab"),
+  onSend: text => sendToPlayback(text),
+  onTip: (el, text) => { el.dataset.tip = text; showTip(el); clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, 2500); },
+});
+// the most recently edited note replaces the playback text and reading starts from the top
+function sendToPlayback(text) {
+  if (!text?.trim()) { scratch.focus(); return; }
+  loadAndPlay(text);
 }
-function countWords() {
-  const n = ($("pad").value.match(/\S+/g) || []).length;
-  $("count").textContent = `${n.toLocaleString("en-GB")} ${n === 1 ? "word" : "words"}`;
-}
-$("pad").addEventListener("input", () => { notes[active].text = $("pad").value; countWords(); });
 
 // ---------- playback ----------
 const player = createPlayer({ speed: settings.speed, voice: settings.voice, unlock: unlockAudio });
@@ -173,8 +165,7 @@ function play() {
   if (!player.toggle() && player.empty) toast("Paste something and press play");
 }
 
-// Paste & Play: reads the clipboard into the playback box and starts at once.
-// (Clean and Auto clean join in a later stage.)
+// Paste & Play: reads the clipboard into the playback box and starts at once, tidied by Clean's rules.
 async function pasteAndPlay() {
   let text = "";
   try {
@@ -189,9 +180,57 @@ async function pasteAndPlay() {
   loadAndPlay(text);
 }
 function loadAndPlay(text) {
-  player.load(text);
+  closePop({ focus: false });
+  player.load(cleanText(text, settings.clean));
   player.play();
 }
+
+// Bin: clears the playback box (Cmd+Z in the scratchpad is untouched)
+function clearPlayback() { player.load(""); closePop({ focus: false }); }
+
+// ---------- Clean pop-up ----------
+function drawClean() {
+  document.querySelectorAll("[data-clean]").forEach(b => {
+    const on = !!settings.clean[b.dataset.clean];
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+  });
+}
+document.querySelectorAll("[data-clean]").forEach(b => b.addEventListener("click", () => {
+  setSettings({ clean: { ...settings.clean, [b.dataset.clean]: !settings.clean[b.dataset.clean] } });
+  drawClean();
+}));
+// Auto clean: tidies what's in the playback box now, and carries on from about the same place
+$("autoClean").addEventListener("click", () => {
+  const st = player.state;
+  closePop();
+  if (player.empty) return;
+  const was = st.playing, at = st.sentence;
+  player.load(cleanText(st.doc.text, settings.clean));
+  if (!player.empty) player.jump(at, 0, { play: was });
+});
+// on the phone pop-ups point at their button: Clean lives in More, so it points at More
+function pointAt(pop, btn) {
+  if (!isPhone()) return;
+  const bar = $("bar").getBoundingClientRect(), b = btn.getBoundingClientRect();
+  pop.style.setProperty("--px", `${Math.round(b.left + b.width / 2 - bar.left)}px`);
+}
+function toggleCleanPop() {
+  drawClean();
+  const btn = isPhone() ? $("moreBtn") : $("cleanBtn");
+  pointAt($("cleanPop"), btn);
+  togglePop($("cleanPop"), btn);
+}
+function toggleMorePop() {
+  $("moreVoiceName").textContent = settings.voice;
+  $("moreVoice").setAttribute("aria-label", `Voice: ${settings.voice}`);
+  pointAt($("morePop"), $("moreBtn"));
+  togglePop($("morePop"), $("moreBtn"));
+}
+
+// the browser's own "leave this page?" warning while either box has text
+addEventListener("beforeunload", e => {
+  if (!player.empty || scratch.hasText()) { e.preventDefault(); e.returnValue = ""; }
+});
 // Cmd+V (Ctrl+V) anywhere outside the scratchpad does the same, which is also the way round a blocked clipboard
 document.addEventListener("paste", e => {
   if (typing(e.target)) return;
@@ -206,6 +245,8 @@ function swapVoice() {
   setSettings({ voice: v });
   player.setVoice(v);
   drawVoice();
+  $("moreVoiceName").textContent = v;
+  $("moreVoice").setAttribute("aria-label", `Voice: ${v}`);
   toast(v);
 }
 function drawVoice() {
@@ -214,10 +255,7 @@ function drawVoice() {
 }
 
 function toggleSpeedPop() {
-  if (isPhone()) { // point at the Speed button
-    const bar = $("bar").getBoundingClientRect(), b = $("speedBtn").getBoundingClientRect();
-    $("speedPop").style.setProperty("--px", `${Math.round(b.left + b.width / 2 - bar.left)}px`);
-  }
+  pointAt($("speedPop"), $("speedBtn"));
   speed.draw();
   togglePop($("speedPop"), $("speedBtn"));
 }
@@ -274,6 +312,7 @@ document.addEventListener("keydown", e => {
   else if (/^[1-6]$/.test(k)) { e.preventDefault(); toast(fmtSpeed(speed.set(PRESETS[k - 1], { now: true }))); }
   else if (k.toLowerCase() === "v") { e.preventDefault(); swapVoice(); }
   else if (k.toLowerCase() === "l") { e.preventDefault(); toggleLayoutPop(); }
+  else if (k.toLowerCase() === "c") { e.preventDefault(); toggleCleanPop(); }
   else if (k.toLowerCase() === "d") { e.preventDefault(); toggleTheme(); }
 });
 
@@ -281,8 +320,9 @@ document.addEventListener("keydown", e => {
 const DEMO = "Reading with your ears is a skill, and like any skill it gets quicker with practice. At first, a faster voice feels like a crowded street. Then, after a few minutes, your brain settles and the words fall into step.\n\nSharp little sounds are the real test. Think of crisp packets, sixth streets, scripts and scraps. If those stay clear, the rest usually will too.";
 function demo() {
   player.load(DEMO);
-  notes.splice(0, 1, { name: "Homepage copy", text: "At first, a faster voice feels like a busy street. After a few minutes, your brain settles and the words fall into step." }, { name: "Email", text: "" });
-  $("pad").value = notes[0].text;
+  const first = scratch.add({ name: "Homepage copy", text: "At first, a faster voice feels like a busy street. After a few minutes, your brain settles and the words fall into step.", focus: false });
+  scratch.add({ name: "Email", focus: false });
+  scratch.select(first);
 }
 
 // ---------- start ----------
@@ -290,9 +330,7 @@ fillIcons();
 applyTheme();
 drawVoice();
 player.load(""); // draws the empty state and the times
-if (params.has("demo")) demo();
-drawTabs();
-countWords();
+if (params.has("demo")) demo(); else scratch.add({ focus: false });
 relayout();
 $("themeBtn").addEventListener("click", toggleTheme);
 $("layoutBtn").addEventListener("click", toggleLayoutPop);
@@ -300,8 +338,16 @@ $("playBtn").addEventListener("click", play);
 $("pasteBtn").addEventListener("click", pasteAndPlay);
 $("voiceBtn").addEventListener("click", swapVoice);
 $("speedBtn").addEventListener("click", toggleSpeedPop);
+$("cleanBtn").addEventListener("click", toggleCleanPop);
+$("moreBtn").addEventListener("click", toggleMorePop);
+$("moreVoice").addEventListener("click", swapVoice);
+$("moreClean").addEventListener("click", () => { closePop({ focus: false }); toggleCleanPop(); });
+$("moreBin").addEventListener("click", clearPlayback);
+$("binBtn").addEventListener("click", clearPlayback);
+$("sendBtn").addEventListener("click", () => scratch.send());
+$("upBtn").addEventListener("click", () => scratch.send());
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closePop()));
 phoneQuery.addEventListener("change", () => { drawMark(); if (isOpen($("layoutPop"))) drawThumbs(); relayout(); });
 
 // for testing in the browser (not used by the app)
-window.__tessa = { player, speed, loadAndPlay, naturalStatus };
+window.__tessa = { player, speed, loadAndPlay, naturalStatus, scratch, cleanText };

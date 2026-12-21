@@ -66,3 +66,10 @@
   /* on the phone there's no room under the toolbar, so the note sits just above it */
   .vnote { top: auto; bottom: 100%; margin: 0 0 8px; }
 }
+
+@media (max-width: 767px) {
+  .anchor-clean { display: contents; } /* its button is desktop only; the pop-up rides on the toolbar */
+  .clean-grid { grid-template-columns: repeat(4, var(--t-size-square)); justify-content: space-between; column-gap: 0; row-gap: 12px; }
+  .clean-grid .spacer, .more-grid .spacer { display: block; }
+  .auto { height: var(--t-size-square); }
+}

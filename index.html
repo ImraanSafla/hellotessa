@@ -97,11 +97,40 @@ try {
         </div>
         <button type="button" class="b tb only-desk" id="voiceBtn" aria-label="Voice: Maeve" data-tip="Voice: Maeve" data-key="V"><span data-i="voice"></span></button>
         <span class="sep only-desk" aria-hidden="true"></span>
-        <button type="button" class="b tb only-desk" id="cleanBtn" aria-label="Clean" aria-haspopup="dialog" data-tip="Clean" data-key="C"><span data-i="clean"></span></button>
+        <div class="anchor anchor-bar anchor-clean">
+          <button type="button" class="b tb only-desk" id="cleanBtn" aria-label="Clean" aria-haspopup="dialog" aria-expanded="false" data-tip="Clean" data-key="C"><span data-i="clean"></span></button>
+          <div class="pop pop-bar" id="cleanPop" role="dialog" aria-label="Clean" hidden>
+            <div class="pop-card">
+              <div class="pop-top only-phone"><span class="handle" aria-hidden="true"></span><button type="button" class="pop-x tb" data-close aria-label="Close"><span data-i="close"></span></button></div>
+              <div class="clean-grid">
+                <span class="spacer" aria-hidden="true"></span>
+                <button type="button" class="sq tog tb" data-clean="emojis" aria-label="Emojis" aria-pressed="false" data-tip="Emojis"><span data-i="emoji"></span></button>
+                <button type="button" class="sq tog tb" data-clean="links" aria-label="Links" aria-pressed="false" data-tip="Links"><span data-i="link"></span></button>
+                <button type="button" class="sq tog tb" data-clean="numbers" aria-label="Long numbers" aria-pressed="false" data-tip="Long numbers"><span data-i="num"></span></button>
+                <button type="button" class="auto tb" id="autoClean">Auto clean</button>
+              </div>
+              <span class="pointer pointer-bar" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
         <button type="button" class="b tb only-desk" id="binBtn" aria-label="Clear playback" data-tip="Clear playback"><span data-i="bin"></span></button>
         <span class="sep only-desk" aria-hidden="true"></span>
         <span class="bar-grip only-desk" aria-hidden="true" title="Move toolbar"><span data-i="grip"></span></span>
-        <button type="button" class="b tb only-phone" id="moreBtn" aria-label="More" aria-haspopup="dialog"><span data-i="more"></span></button>
+        <div class="anchor anchor-bar anchor-more only-phone">
+          <button type="button" class="b tb" id="moreBtn" aria-label="More" aria-haspopup="dialog" aria-expanded="false"><span data-i="more"></span></button>
+          <div class="pop pop-bar" id="morePop" role="dialog" aria-label="More" hidden>
+            <div class="pop-card">
+              <div class="pop-top"><span class="handle" aria-hidden="true"></span><button type="button" class="pop-x tb" data-close aria-label="Close"><span data-i="close"></span></button></div>
+              <div class="more-grid">
+                <span class="spacer" aria-hidden="true"></span>
+                <button type="button" class="more-item tb" id="moreVoice" aria-label="Voice: Maeve"><span data-i="voice"></span><span id="moreVoiceName">Maeve</span></button>
+                <button type="button" class="more-item tb" id="moreClean" aria-label="Clean"><span data-i="clean"></span><span>Clean</span></button>
+                <button type="button" class="more-item tb" id="moreBin" aria-label="Clear playback"><span data-i="bin"></span><span>Bin</span></button>
+              </div>
+              <span class="pointer pointer-bar" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -113,9 +142,7 @@ try {
         <span class="grow"></span>
         <button type="button" class="ib tb" data-expand="scratch" aria-label="Expand scratchpad" data-tip="Expand scratchpad"><span data-i="expand"></span></button>
       </div>
-      <div class="box-body">
-        <textarea id="pad" class="pad" placeholder="Write or paste here" aria-label="Scratchpad text" spellcheck="true"></textarea>
-      </div>
+      <div class="box-body pads" id="pads"></div>
       <div class="box-foot box-foot-row"><span>Scratchpad</span><span class="num" id="count">0 words</span></div>
     </section>
   </main>

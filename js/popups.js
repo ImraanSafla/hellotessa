@@ -11,7 +11,8 @@ export function openPop(pop, button, { onClose } = {}) {
   button.setAttribute("aria-expanded", "true");
   button.classList.add("on");
   current = { pop, button, onClose };
-  const first = pop.querySelector('[aria-checked="true"], button');
+  const visible = el => el && el.getClientRects().length > 0;
+  const first = [...pop.querySelectorAll('[aria-checked="true"], button.on, button:not(.pop-x)')].find(visible);
   first?.focus({ preventScroll: true });
 }
 
