@@ -1,0 +1,41 @@
+/* Tessa on the phone (under 768px): values follow the "Glass phone" boards (lofi/gen10.py).
+   Stacked boxes, toolbar fixed at the bottom with five 56px buttons sharing the width. */
+@media (max-width: 767px) {
+  .app {
+    width: auto; height: 100dvh; min-height: 0;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    gap: 10px;
+  }
+  .top { height: 44px; }
+  .mark h1 { font-size: 20px; }
+  .top-actions { gap: 10px; }
+  .hb { width: 40px; height: 40px; }
+  .hb svg { width: 20px; height: 20px; }
+
+  .work { gap: 10px; }
+  .box-head { height: 44px; padding: 0 2px 0 16px; font: 600 14px var(--t-font); }
+  .grip { display: none; }
+  #scratch .box-head { padding: 0 2px 0 6px; gap: 2px; }
+  .ib svg { width: 18px; height: 18px; }
+  .read { padding: 14px 16px; font: var(--t-type-read-phone); }
+  .empty svg { width: 20px; height: 20px; }
+  .box-foot { padding: 12px 16px 10px; gap: 8px; }
+  .progress { height: 5px; }
+  .knob { width: 16px; height: 16px; }
+  .times { font-size: 12px; }
+  .tab { height: 32px; padding: 0 12px; font-size: 13px; }
+  .pad { padding: 14px 16px; font: 400 15px/1.6 var(--t-font); }
+  .box-foot-row { padding: 9px 16px; font-size: 12px; }
+
+  .bar-wrap { justify-self: stretch; }
+  .halo { inset: -12px -20px -24px; }
+  .bar { gap: 6px; padding: 8px; border-radius: var(--t-r-toolbar-phone); }
+  .b, .b.pp, .b.play, .b.speed { flex: 1; min-width: 0; width: auto; height: var(--t-size-phone-button); border-radius: var(--t-r-primary); }
+  .b svg, .b.pp svg, .b.play svg { width: 26px; height: 26px; }
+  .only-desk { display: none !important; }
+  .only-phone { display: flex !important; }
+
+  .pop-card { padding: 12px; }
+  .pointer-up { right: 12px; }
+  .thumbs { grid-template-columns: repeat(2, var(--t-size-square)); }
+}

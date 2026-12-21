@@ -1,92 +1,102 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>HelloTessa</title>
-    <meta
-      name="description"
-      content="Tessa is a free, lightweight text-to-speech reader built for instant playback."
-    />
-    <meta property="og:title" content="HelloTessa" />
-    <meta property="og:description" content="Tessa is a free, lightweight text-to-speech reader built for instant playback." />
-    <meta property="twitter:title" content="HelloTessa" />
-    <meta property="twitter:description" content="Tessa is a free, lightweight text-to-speech reader built for instant playback." />
-    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <main class="app" id="app">
-      <header class="title-wrap">
-        <h1 class="title">TESSA</h1>
-      </header>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tessa</title>
+<meta name="description" content="Tessa reads your text aloud, with the sentence and word highlighted. Free, and nothing leaves your device.">
+<script>
+// Set light or dark before the first paint, so the page never flashes the wrong theme.
+try {
+  var s = JSON.parse(localStorage.getItem("tessa.settings.v1") || "{}"), t = s.theme;
+  if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.dataset.theme = t;
+} catch (e) { document.documentElement.dataset.theme = "light"; }
+</script>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/ocean-marble.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/phone.css">
+</head>
+<body>
+<div class="glow" aria-hidden="true"><span class="glow-a t-drift"></span><span class="glow-b t-drift2"></span></div>
 
-      <section class="text-shell glass-panel" aria-label="Text input and reading area">
-        <div class="highlight-layer" id="highlightLayer" aria-hidden="true"></div>
-        <textarea
-          id="textInput"
-          class="text-input"
-          spellcheck="false"
-          placeholder="Begin listening, paste to get started..."
-          aria-label="Text to speech input"
-        ></textarea>
-      </section>
-
-      <section class="controls primary-controls" aria-label="Primary controls">
-        <button id="prevBtn" class="btn glass-btn icon-btn" type="button" aria-label="Previous sentence">
-          <svg
-            class="btn-icon-svg"
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.25"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="m15 18-6-6 6-6" />
-          </svg>
-        </button>
-        <button id="playPauseBtn" class="btn glass-btn play-btn" type="button" aria-label="Play or pause">
-          Play
-        </button>
-        <button id="nextBtn" class="btn glass-btn icon-btn" type="button" aria-label="Next sentence">
-          <svg
-            class="btn-icon-svg"
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.25"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="m9 18 6-6-6-6" />
-          </svg>
-        </button>
-        <button id="pasteClearBtn" class="btn glass-btn action-btn" type="button" aria-label="Paste text">
-          Paste
-        </button>
-      </section>
-
-      <section class="controls secondary-controls" aria-label="Playback speed and word count">
-        <div class="speed-pills glass-panel" id="speedPills" role="radiogroup" aria-label="Playback speed">
-          <button type="button" class="speed-pill" data-speed="1" role="radio" aria-checked="false">1x</button>
-          <button type="button" class="speed-pill" data-speed="1.2" role="radio" aria-checked="false">1.2x</button>
-          <button type="button" class="speed-pill active" data-speed="1.5" role="radio" aria-checked="true">1.5x</button>
-          <button type="button" class="speed-pill" data-speed="1.8" role="radio" aria-checked="false">1.8x</button>
-          <button type="button" class="speed-pill" data-speed="2" role="radio" aria-checked="false">2x</button>
+<div class="app" id="app">
+  <header class="top">
+    <div class="mark"><span class="mark-orb" id="orb"></span><h1>Tessa</h1></div>
+    <div class="top-actions">
+      <div class="anchor">
+        <button type="button" class="hb tb" id="layoutBtn" aria-label="Layout" aria-haspopup="dialog" aria-expanded="false" data-tip="Layout" data-key="L"><span data-i="layout"></span></button>
+        <div class="pop pop-drop" id="layoutPop" role="dialog" aria-label="Layout" hidden>
+          <div class="pop-card">
+            <div class="thumbs" id="thumbs"></div>
+            <span class="pointer pointer-up" aria-hidden="true"></span>
+          </div>
         </div>
-        <p class="word-count" id="wordCount">0 words</p>
-      </section>
-    </main>
+      </div>
+      <button type="button" class="hb tb" id="themeBtn" aria-label="Switch to dark" data-tip="Switch to dark" data-key="D"><span data-i="moon"></span></button>
+    </div>
+  </header>
 
-    <script type="module" src="main.js"></script>
-  </body>
+  <main class="work" id="work">
+    <section class="box" id="playback" aria-label="Playback">
+      <div class="box-head">
+        <span class="grip" aria-hidden="true" data-i="grip"></span>
+        <h2 class="box-label">Playback</h2>
+        <span class="grow"></span>
+        <button type="button" class="ib tb" data-expand="playback" aria-label="Expand playback" data-tip="Expand playback"><span data-i="expand"></span></button>
+      </div>
+      <div class="box-body read" id="read" tabindex="0" aria-label="Text being read">
+        <p class="empty" id="readEmpty"><span data-i="paste"></span>Paste something and press play</p>
+      </div>
+      <div class="box-foot">
+        <div class="progress" id="progress">
+          <div class="track"><div class="fill" id="fill"><span class="sheen" aria-hidden="true"></span></div></div>
+          <div class="knob" id="knob" role="slider" aria-label="Position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="-1"></div>
+        </div>
+        <div class="times" id="times"><span id="left"></span><span class="saved" id="saved"></span></div>
+      </div>
+    </section>
+
+    <div class="bar-wrap" id="barWrap">
+      <span class="halo" aria-hidden="true"></span>
+      <div class="bar" id="bar" role="toolbar" aria-label="Controls" aria-orientation="horizontal">
+        <button type="button" class="b tb only-desk" id="sendBtn" aria-label="Send scratchpad to playback" data-tip="Send scratchpad to playback" data-key="⌘↩"><span data-i="send"></span></button>
+        <button type="button" class="b tb only-phone" id="upBtn" aria-label="Send scratchpad to playback"><span data-i="up"></span></button>
+        <span class="sep only-desk" aria-hidden="true"></span>
+        <button type="button" class="b tb pp" id="pasteBtn" aria-label="Paste &amp; Play" data-tip="Paste &amp; Play" data-key="⇧⌘V"><span data-i="paste"></span></button>
+        <button type="button" class="b tb play" id="playBtn" aria-label="Play" data-tip="Play" data-key="Space"><span data-i="play"></span></button>
+        <span class="sep only-desk" aria-hidden="true"></span>
+        <button type="button" class="b tb speed" id="speedBtn" aria-label="Speed" aria-haspopup="dialog" data-tip="Speed" data-key="↑↓"><span id="speedLabel">1.5x</span></button>
+        <button type="button" class="b tb only-desk" id="voiceBtn" aria-label="Voice: Maeve" data-tip="Voice: Maeve" data-key="V"><span data-i="voice"></span></button>
+        <span class="sep only-desk" aria-hidden="true"></span>
+        <button type="button" class="b tb only-desk" id="cleanBtn" aria-label="Clean" aria-haspopup="dialog" data-tip="Clean" data-key="C"><span data-i="clean"></span></button>
+        <button type="button" class="b tb only-desk" id="binBtn" aria-label="Clear playback" data-tip="Clear playback"><span data-i="bin"></span></button>
+        <span class="sep only-desk" aria-hidden="true"></span>
+        <span class="bar-grip only-desk" aria-hidden="true" title="Move toolbar"><span data-i="grip"></span></span>
+        <button type="button" class="b tb only-phone" id="moreBtn" aria-label="More" aria-haspopup="dialog"><span data-i="more"></span></button>
+      </div>
+    </div>
+
+    <section class="box" id="scratch" aria-label="Scratchpad">
+      <div class="box-head">
+        <span class="grip" aria-hidden="true" data-i="grip"></span>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Notes"></div>
+        <button type="button" class="ib tb" id="newTab" aria-label="New tab" data-tip="New tab"><span data-i="plus"></span></button>
+        <span class="grow"></span>
+        <button type="button" class="ib tb" data-expand="scratch" aria-label="Expand scratchpad" data-tip="Expand scratchpad"><span data-i="expand"></span></button>
+      </div>
+      <div class="box-body">
+        <textarea id="pad" class="pad" placeholder="Write or paste here" aria-label="Scratchpad text" spellcheck="true"></textarea>
+      </div>
+      <div class="box-foot box-foot-row"><span>Scratchpad</span><span class="num" id="count">0 words</span></div>
+    </section>
+  </main>
+</div>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
 </html>

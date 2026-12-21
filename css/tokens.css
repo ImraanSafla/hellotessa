@@ -1,0 +1,184 @@
+/* Tessa Glass design tokens. Generated from lofi/gen10.py by build-prep/export_design.py. Do not edit by hand. */
+:root {
+  color-scheme: light;
+  --t-bg: radial-gradient(640px 420px at -6% -12%,#fbe7d9 0%,rgba(251,231,217,0) 62%),linear-gradient(#f8f8f6,#f2f2f0); /* page background (paper with a faint glow) */
+  --t-ink: #1f1f1f;                              /* main text and icons */
+  --t-muted: #5f6368;                            /* secondary text */
+  --t-faint: #8d9096;                            /* grips and quiet icons (not for text) */
+  --t-accent: #0b57d0;                           /* time saved, caret, focus, selected rings */
+  --t-glass: rgba(255,255,255,.78);              /* box fill (glass) */
+  --t-glass-border: 1px solid rgba(0,0,0,.06);   /* box hairline */
+  --t-glass-shadow: 0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.05); /* box shadow */
+  --t-line: rgba(0,0,0,.07);                     /* dividers inside boxes */
+  --t-tab-on: #ececea;                           /* active scratchpad tab */
+  --t-sentence: #e8f0fe;                         /* current sentence highlight */
+  --t-word: #c2dbff;                             /* spoken word pill */
+  --t-word-ink: #0a2a66;                         /* text on the word pill */
+  --t-track: #e3e3e0;                            /* progress track; light grey */
+  --t-fill: #1f1f1f;                             /* progress fill */
+  --t-knob: #ffffff;                             /* progress handle */
+  --t-sheen: rgba(255,255,255,.55);              /* progress sheen while playing */
+  --t-button: #f1f1ef;                           /* filled square buttons in pop-ups */
+  --t-on: #1f1f1f;                               /* selected / on state (toolbar and pop-ups) */
+  --t-on-ink: #ffffff;                           /* icon or text on the on state */
+  --t-paste: #d3e3fd;                            /* Paste & Play fill */
+  --t-paste-ink: #0a2a66;                        /* Paste & Play icon */
+  --t-play: #1f1f1f;                             /* Play fill */
+  --t-play-ink: #ffffff;                         /* Play icon */
+  --t-toolbar: rgba(255,255,255,.72);            /* toolbar fill (glass) */
+  --t-toolbar-border: 1px solid rgba(255,255,255,.9); /* toolbar edge */
+  --t-toolbar-shadow: 0 0 0 1px rgba(0,0,0,.04),0 10px 40px rgba(60,110,230,.22),0 2px 6px rgba(0,0,0,.05); /* toolbar shadow with blue glow */
+  --t-popup: rgba(255,255,255,.95);              /* pop-up fill (near solid glass) */
+  --t-popup-border: 1px solid rgba(0,0,0,.06);   /* pop-up edge */
+  --t-popup-shadow: 0 18px 50px rgba(0,0,0,.14),0 2px 6px rgba(0,0,0,.05); /* pop-up shadow */
+  --t-header-button: rgba(255,255,255,.7);       /* round header buttons */
+  --t-dial: #f1f1ef;                             /* speed dial track */
+  --t-dial-fill: #d3e3fd;                        /* speed dial fill */
+  --t-tick: #b9b9b5;                             /* dial ticks, pop-up handle bar */
+  --t-hover: rgba(0,0,0,.05);                    /* hover tint over any button */
+  --t-halo: rgba(76,141,246,.30);                /* blue glow under the toolbar */
+  --t-zone: rgba(255,255,255,.4);                /* empty snap zone */
+  --t-zone-line: rgba(11,87,208,.35);            /* snap zone dashed edge */
+  --t-zone-on: rgba(194,219,255,.55);            /* snap zone being targeted */
+  --t-toggle-off: #ffffff;                       /* Clean toggle, off */
+  --t-toggle-off-ink: #8d9096;                   /* Clean toggle icon, off */
+  --t-toggle-off-border: 1px solid rgba(0,0,0,.10); /* Clean toggle edge, off */
+  --t-thumb-scratch: #ffffff;                    /* layout thumbnail, scratchpad block */
+  --t-thumb-playback: #e3e3e0;                   /* layout thumbnail, playback block */
+  --t-glow: rgba(150,188,255,.62);               /* living background, main glow */
+  --t-glow-2: rgba(196,178,255,.34);             /* living background, second glow */
+
+  /* type: San Francisco on Apple devices, Inter elsewhere (load Inter 400/500/600/700) */
+  --t-font: -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;
+  --t-type-read: 400 21px/1.65 var(--t-font);        /* playback text, desktop */
+  --t-type-read-phone: 400 17px/1.6 var(--t-font);
+  --t-type-read-big: 400 28px/1.65 var(--t-font);    /* playback expanded */
+  --t-type-scratch: 400 17px/1.6 var(--t-font);      /* scratchpad, desktop (20px expanded, 15px phone) */
+  --t-type-label: 600 15px var(--t-font);            /* box and tab labels */
+  --t-type-small: 500 14px var(--t-font);            /* time left, word count; use tabular figures */
+  --t-type-wordmark: 500 22px var(--t-font);         /* 20px on the phone */
+  --t-type-speed: 700 30px/1 var(--t-font);          /* speed readout in the pop-up */
+
+  /* corners: tight, not squircle */
+  --t-r-tab: 10px; --t-r-button: 12px; --t-r-primary: 14px; --t-r-box: 14px;
+  --t-r-popup: 18px; --t-r-popup-phone: 24px; --t-r-toolbar-phone: 22px; --t-r-pill: 999px;
+
+  /* sizes */
+  --t-size-button: 48px; --t-size-primary: 60px; --t-size-phone-button: 56px; --t-size-square: 64px; --t-size-square-gap: 12px; --t-size-header-button: 44px;
+  --t-size-content-cols: 8;  /* of 12; 240px side margins at 1440 wide */
+
+  /* glass */
+  --t-blur: blur(24px) saturate(1.4);
+
+  /* motion: one spring for everything that moves */
+  --t-spring: cubic-bezier(.2,.9,.25,1.12);
+  --t-dur-hover: 160ms; --t-dur-press: 220ms; --t-dur-open: 360ms; --t-dur-close: 180ms; --t-dur-expand: 420ms; --t-dur-theme: 300ms; --t-dur-word: 120ms;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --t-bg: radial-gradient(640px 420px at -6% -12%,rgba(140,110,220,.16) 0%,rgba(0,0,0,0) 62%),linear-gradient(#141416,#0e0e10); /* page background (paper with a faint glow) */
+  --t-ink: #e8eaed;                              /* main text and icons */
+  --t-muted: #a6abb2;                            /* secondary text */
+  --t-faint: #80868b;                            /* grips and quiet icons (not for text) */
+  --t-accent: #a8c7fa;                           /* time saved, caret, focus, selected rings */
+  --t-glass: rgba(32,33,36,.74);                 /* box fill (glass) */
+  --t-glass-border: 1px solid rgba(255,255,255,.07); /* box hairline */
+  --t-glass-shadow: inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.4); /* box shadow */
+  --t-line: rgba(255,255,255,.08);               /* dividers inside boxes */
+  --t-tab-on: rgba(255,255,255,.10);             /* active scratchpad tab */
+  --t-sentence: rgba(138,180,248,.17);           /* current sentence highlight */
+  --t-word: #a8c7fa;                             /* spoken word pill */
+  --t-word-ink: #062e6f;                         /* text on the word pill */
+  --t-track: rgba(255,255,255,.14);              /* progress track; light grey */
+  --t-fill: #e8eaed;                             /* progress fill */
+  --t-knob: #e8eaed;                             /* progress handle */
+  --t-sheen: rgba(168,199,250,.75);              /* progress sheen while playing */
+  --t-button: rgba(255,255,255,.07);             /* filled square buttons in pop-ups */
+  --t-on: #e8eaed;                               /* selected / on state (toolbar and pop-ups) */
+  --t-on-ink: #141416;                           /* icon or text on the on state */
+  --t-paste: #0842a0;                            /* Paste & Play fill */
+  --t-paste-ink: #d3e3fd;                        /* Paste & Play icon */
+  --t-play: #e8eaed;                             /* Play fill */
+  --t-play-ink: #141416;                         /* Play icon */
+  --t-toolbar: rgba(40,41,44,.72);               /* toolbar fill (glass) */
+  --t-toolbar-border: 1px solid rgba(255,255,255,.10); /* toolbar edge */
+  --t-toolbar-shadow: 0 10px 40px rgba(76,141,246,.30),0 2px 6px rgba(0,0,0,.4); /* toolbar shadow with blue glow */
+  --t-popup: rgba(40,41,44,.97);                 /* pop-up fill (near solid glass) */
+  --t-popup-border: 1px solid rgba(255,255,255,.09); /* pop-up edge */
+  --t-popup-shadow: 0 18px 50px rgba(0,0,0,.55); /* pop-up shadow */
+  --t-header-button: rgba(255,255,255,.06);      /* round header buttons */
+  --t-dial: rgba(255,255,255,.06);               /* speed dial track */
+  --t-dial-fill: rgba(168,199,250,.32);          /* speed dial fill */
+  --t-tick: #5f6368;                             /* dial ticks, pop-up handle bar */
+  --t-hover: rgba(255,255,255,.07);              /* hover tint over any button */
+  --t-halo: rgba(76,141,246,.40);                /* blue glow under the toolbar */
+  --t-zone: rgba(255,255,255,.03);               /* empty snap zone */
+  --t-zone-line: rgba(168,199,250,.35);          /* snap zone dashed edge */
+  --t-zone-on: rgba(168,199,250,.18);            /* snap zone being targeted */
+  --t-toggle-off: rgba(255,255,255,.04);         /* Clean toggle, off */
+  --t-toggle-off-ink: #80868b;                   /* Clean toggle icon, off */
+  --t-toggle-off-border: 1px solid rgba(255,255,255,.12); /* Clean toggle edge, off */
+  --t-thumb-scratch: #3c4043;                    /* layout thumbnail, scratchpad block */
+  --t-thumb-playback: rgba(255,255,255,.22);     /* layout thumbnail, playback block */
+  --t-glow: rgba(76,141,246,.36);                /* living background, main glow */
+  --t-glow-2: rgba(150,110,230,.20);             /* living background, second glow */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --t-bg: radial-gradient(640px 420px at -6% -12%,rgba(140,110,220,.16) 0%,rgba(0,0,0,0) 62%),linear-gradient(#141416,#0e0e10); /* page background (paper with a faint glow) */
+    --t-ink: #e8eaed;                              /* main text and icons */
+    --t-muted: #a6abb2;                            /* secondary text */
+    --t-faint: #80868b;                            /* grips and quiet icons (not for text) */
+    --t-accent: #a8c7fa;                           /* time saved, caret, focus, selected rings */
+    --t-glass: rgba(32,33,36,.74);                 /* box fill (glass) */
+    --t-glass-border: 1px solid rgba(255,255,255,.07); /* box hairline */
+    --t-glass-shadow: inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.4); /* box shadow */
+    --t-line: rgba(255,255,255,.08);               /* dividers inside boxes */
+    --t-tab-on: rgba(255,255,255,.10);             /* active scratchpad tab */
+    --t-sentence: rgba(138,180,248,.17);           /* current sentence highlight */
+    --t-word: #a8c7fa;                             /* spoken word pill */
+    --t-word-ink: #062e6f;                         /* text on the word pill */
+    --t-track: rgba(255,255,255,.14);              /* progress track; light grey */
+    --t-fill: #e8eaed;                             /* progress fill */
+    --t-knob: #e8eaed;                             /* progress handle */
+    --t-sheen: rgba(168,199,250,.75);              /* progress sheen while playing */
+    --t-button: rgba(255,255,255,.07);             /* filled square buttons in pop-ups */
+    --t-on: #e8eaed;                               /* selected / on state (toolbar and pop-ups) */
+    --t-on-ink: #141416;                           /* icon or text on the on state */
+    --t-paste: #0842a0;                            /* Paste & Play fill */
+    --t-paste-ink: #d3e3fd;                        /* Paste & Play icon */
+    --t-play: #e8eaed;                             /* Play fill */
+    --t-play-ink: #141416;                         /* Play icon */
+    --t-toolbar: rgba(40,41,44,.72);               /* toolbar fill (glass) */
+    --t-toolbar-border: 1px solid rgba(255,255,255,.10); /* toolbar edge */
+    --t-toolbar-shadow: 0 10px 40px rgba(76,141,246,.30),0 2px 6px rgba(0,0,0,.4); /* toolbar shadow with blue glow */
+    --t-popup: rgba(40,41,44,.97);                 /* pop-up fill (near solid glass) */
+    --t-popup-border: 1px solid rgba(255,255,255,.09); /* pop-up edge */
+    --t-popup-shadow: 0 18px 50px rgba(0,0,0,.55); /* pop-up shadow */
+    --t-header-button: rgba(255,255,255,.06);      /* round header buttons */
+    --t-dial: rgba(255,255,255,.06);               /* speed dial track */
+    --t-dial-fill: rgba(168,199,250,.32);          /* speed dial fill */
+    --t-tick: #5f6368;                             /* dial ticks, pop-up handle bar */
+    --t-hover: rgba(255,255,255,.07);              /* hover tint over any button */
+    --t-halo: rgba(76,141,246,.40);                /* blue glow under the toolbar */
+    --t-zone: rgba(255,255,255,.03);               /* empty snap zone */
+    --t-zone-line: rgba(168,199,250,.35);          /* snap zone dashed edge */
+    --t-zone-on: rgba(168,199,250,.18);            /* snap zone being targeted */
+    --t-toggle-off: rgba(255,255,255,.04);         /* Clean toggle, off */
+    --t-toggle-off-ink: #80868b;                   /* Clean toggle icon, off */
+    --t-toggle-off-border: 1px solid rgba(255,255,255,.12); /* Clean toggle edge, off */
+    --t-thumb-scratch: #3c4043;                    /* layout thumbnail, scratchpad block */
+    --t-thumb-playback: rgba(255,255,255,.22);     /* layout thumbnail, playback block */
+    --t-glow: rgba(76,141,246,.36);                /* living background, main glow */
+    --t-glow-2: rgba(150,110,230,.20);             /* living background, second glow */
+  }
+}
+
+/* Reduce Transparency: glass becomes solid */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --t-blur: none; --t-glass: #ffffff; --t-toolbar: #ffffff; --t-popup: #ffffff; }
+  :root[data-theme="dark"] { --t-glass: #202124; --t-toolbar: #28292c; --t-popup: #28292c; }
+}

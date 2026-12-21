@@ -1,0 +1,50 @@
+/* Tessa Glass motion. Generated from lofi/gen10.py by build-prep/export_design.py.
+   Class names as drawn on the canvas; rename freely in the build.
+   .tb            any button: hover tint, press dips to .94, icon parts move on hover (see icons.json part names)
+   .t-w           a word span in the demo highlight (the app drives the real highlight from voice timings instead)
+   .t-halo        the blue glow under the toolbar while reading
+   .t-sheen       the sheen inside the progress fill while reading
+   .t-caret       blinking caret (the app uses the real caret; this is for drawings)
+   .t-lift/.t-zone the lifted box or toolbar while dragging, and the snap zone under it
+   .t-drift/.t-drift2  the two living-background glows (slow drift; JS moves their centre to where attention is)
+   .sidetab       the floating pill side tab: lifts and glows blue on hover
+   Opening animations (pop-up, expand, side tab, theme) are specified in the brief and on the Motion board; add them in the app. */
+.tb{cursor:pointer;transition:scale .18s cubic-bezier(.2,.9,.25,1.12),background-color .16s ease}
+.tb:hover{background-image:linear-gradient(var(--t-hover),var(--t-hover))!important}
+.tb:active{scale:.94}
+.t-w{animation:tW 4.2s linear infinite both}
+@keyframes tW{0%,9.0%{background-color:var(--t-word);color:var(--t-word-ink)}11.0%,100%{background-color:rgba(0,0,0,0);color:var(--t-ink)}}
+.t-orb{animation:tOrb 4.8s ease-in-out infinite}
+@keyframes tOrb{0%,100%{translate:0 0;scale:1;rotate:0deg}50%{translate:7% -9%;scale:1.12;rotate:40deg}}
+.tb svg *{transform-box:fill-box;transform-origin:50% 50%;transition:translate .28s cubic-bezier(.2,.9,.25,1.12),rotate .34s cubic-bezier(.2,.9,.25,1.12),scale .28s cubic-bezier(.2,.9,.25,1.12)}
+.i-lid{transform-origin:0% 100%!important}.i-broom{transform-origin:80% 0%!important}
+.tb:hover .i-lid{rotate:-18deg;translate:0 -1px}
+.tb:hover .i-broom{animation:iSweep .7s ease-in-out}
+@keyframes iSweep{0%,100%{rotate:0deg}30%{rotate:-13deg}65%{rotate:9deg}}
+.tb:hover .i-tri{translate:1px 0;scale:1.18}
+.tb:hover .i-b1{scale:1 .8}.tb:hover .i-b2{scale:1 .8;translate:0 0}
+.tb:hover .i-send{translate:-1.5px -1px}.tb:hover .i-up{translate:0 -2px}
+.tb:hover .i-head{translate:0 -1px}
+.tb:hover .i-ne{translate:1.5px -1.5px}.tb:hover .i-sw{translate:-1.5px 1.5px}
+.tb:hover .i-ne2{translate:-1px 1px}.tb:hover .i-sw2{translate:1px -1px}
+.tb:hover .i-plus{rotate:90deg}.tb:hover .i-x{rotate:90deg}
+.tb:hover .i-moon{rotate:-20deg}.tb:hover .i-rays{rotate:45deg}
+.tb:hover .i-d1{translate:-1.5px 0}.tb:hover .i-d3{translate:1.5px 0}
+.tb:hover .i-smile{translate:0 -.75px}.tb:hover .i-l1{translate:1px -1px}.tb:hover .i-l2{translate:-1px 1px}.tb:hover .i-slash{rotate:8deg}
+.sidetab{transition:box-shadow .5s ease,translate .3s cubic-bezier(.2,.9,.25,1.12)}
+.sidetab:hover{translate:0 -3px;box-shadow:0 0 0 1px rgba(76,141,246,.22),0 10px 40px rgba(60,110,230,.38),0 0 28px rgba(76,141,246,.25)!important}
+.t-drift{animation:tDrift 22s ease-in-out infinite alternate}
+.t-drift2{animation:tDrift2 28s ease-in-out infinite alternate}
+@keyframes tDrift{0%{translate:0 0;scale:1}100%{translate:4% -3%;scale:1.08}}
+@keyframes tDrift2{0%{translate:0 0;scale:1}100%{translate:-5% 4%;scale:.94}}
+.t-halo{animation:tHalo 3.2s ease-in-out infinite}
+@keyframes tHalo{0%,100%{opacity:.75;scale:1}50%{opacity:1;scale:1.05}}
+.t-sheen{animation:tSheen 3s ease-in-out infinite}
+@keyframes tSheen{from{background-position:-80% 0}to{background-position:180% 0}}
+.t-caret{animation:tCaret 1.1s step-end infinite}
+@keyframes tCaret{0%,100%{opacity:1}50%{opacity:0}}
+.t-lift{animation:tLift 2.6s ease-in-out infinite}
+@keyframes tLift{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.t-zone{animation:tZone 1.6s ease-in-out infinite}
+@keyframes tZone{0%,100%{box-shadow:0 0 0 0 rgba(76,141,246,0)}50%{box-shadow:0 0 0 6px rgba(76,141,246,.14)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
