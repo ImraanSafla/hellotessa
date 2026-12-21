@@ -5,6 +5,12 @@ import { settings } from "./settings.js";
 export const phoneQuery = matchMedia("(max-width: 767px)");
 const narrowQuery = matchMedia("(max-width: 899px)");
 export const isPhone = () => phoneQuery.matches;
+export const canSideBySide = () => !narrowQuery.matches;
+
+// expand: one box fills the space ("p" or "s"); the other tucks away as a side tab
+let expanded = null;
+export const getExpanded = () => expanded;
+export function setExpanded(which) { expanded = which; applyLayout(); }
 
 export function applyLayout() {
   const work = document.getElementById("work");
@@ -19,7 +25,13 @@ export function applyLayout() {
   const rb = playbackFirst ? "minmax(0,1fr)" : "minmax(0,1.3fr)";
 
   let areas, rows, cols = "minmax(0,1fr)";
-  if (side) {
+  work.dataset.expand = expanded || "";
+  if (expanded) {
+    const x = expanded;
+    if (tb === "top") { areas = ["t", x]; rows = "auto minmax(0,1fr)"; }
+    else if (tb === "left") { areas = [`t ${x}`]; rows = "minmax(0,1fr)"; cols = "auto minmax(0,1fr)"; }
+    else { areas = [x, "t"]; rows = "minmax(0,1fr) auto"; } // middle has nothing to sit between
+  } else if (side) {
     cols = "minmax(0,1fr) minmax(0,1fr)";
     if (tb === "top") { areas = [`t t`, `${a} ${b}`]; rows = "auto minmax(0,1fr)"; }
     else if (tb === "left") { areas = [`t ${a} ${b}`]; rows = "minmax(0,1fr)"; cols = "auto " + cols; }
@@ -36,7 +48,7 @@ export function applyLayout() {
   wrap.classList.toggle("vertical", vertical);
   bar.setAttribute("aria-orientation", vertical ? "vertical" : "horizontal");
   // keep reading order sensible for screen readers and Tab: toolbar where it shows
-  const order = { top: ["barWrap", a, b], middle: [a, "barWrap", b], bottom: [a, b, "barWrap"], left: ["barWrap", a, b] }[side && tb === "middle" ? "bottom" : tb]
+  const order = { top: ["barWrap", a, b], middle: [a, "barWrap", b], bottom: [a, b, "barWrap"], left: ["barWrap", a, b] }[(side || expanded) && tb === "middle" ? "bottom" : tb]
     .map(x => document.getElementById(x === "p" ? "playback" : x === "s" ? "scratch" : x));
   work.append(...order);
 }

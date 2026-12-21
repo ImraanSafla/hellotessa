@@ -115,7 +115,7 @@ try {
         </div>
         <button type="button" class="b tb only-desk" id="binBtn" aria-label="Clear playback" data-tip="Clear playback"><span data-i="bin"></span></button>
         <span class="sep only-desk" aria-hidden="true"></span>
-        <span class="bar-grip only-desk" aria-hidden="true" title="Move toolbar"><span data-i="grip"></span></span>
+        <button type="button" class="bar-grip only-desk" id="barGrip" aria-label="Move toolbar" data-tip="Move toolbar"><span data-i="grip"></span></button>
         <div class="anchor anchor-bar anchor-more only-phone">
           <button type="button" class="b tb" id="moreBtn" aria-label="More" aria-haspopup="dialog" aria-expanded="false"><span data-i="more"></span></button>
           <div class="pop pop-bar" id="morePop" role="dialog" aria-label="More" hidden>
@@ -147,6 +147,11 @@ try {
     </section>
   </main>
 </div>
+
+<button type="button" class="sidetab tb" id="sidetab" hidden>
+  <span class="side-progress" aria-hidden="true"><span class="side-fill" id="sideFill"></span></span>
+  <span class="side-words"><span class="side-label" id="sidetabLabel">Scratchpad</span><span class="side-left" id="sideLeft"></span></span>
+</button>
 
 <div class="tip" id="tip" role="tooltip" hidden></div>
 

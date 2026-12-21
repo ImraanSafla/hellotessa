@@ -73,3 +73,9 @@
   .clean-grid .spacer, .more-grid .spacer { display: block; }
   .auto { height: var(--t-size-square); }
 }
+
+@media (max-width: 767px) {
+  /* expanded on the phone: the box fills the screen at the phone sizes */
+  #playback.big .read { padding: 14px 16px; font: 400 19px/1.6 var(--t-font); }
+  #scratch.big .pad { padding: 14px 16px; font-size: 15px; }
+}

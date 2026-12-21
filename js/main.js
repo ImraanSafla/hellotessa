@@ -8,6 +8,7 @@ import { createPlayer } from "./player.js";
 import { createReader, fmtSpeed } from "./highlight.js";
 import { createSpeed } from "./speed.js";
 import { createScratchpad } from "./scratchpad.js";
+import { createArrange } from "./arrange.js";
 import { cleanText } from "./clean.js";
 import { loadNatural, naturalVoice, unlockAudio, naturalStatus } from "./voice-natural.js";
 
@@ -331,6 +332,7 @@ applyTheme();
 drawVoice();
 player.load(""); // draws the empty state and the times
 if (params.has("demo")) demo(); else scratch.add({ focus: false });
+const arrange = createArrange({ player, onChange: relayout });
 relayout();
 $("themeBtn").addEventListener("click", toggleTheme);
 $("layoutBtn").addEventListener("click", toggleLayoutPop);
@@ -347,7 +349,7 @@ $("binBtn").addEventListener("click", clearPlayback);
 $("sendBtn").addEventListener("click", () => scratch.send());
 $("upBtn").addEventListener("click", () => scratch.send());
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closePop()));
-phoneQuery.addEventListener("change", () => { drawMark(); if (isOpen($("layoutPop"))) drawThumbs(); relayout(); });
+phoneQuery.addEventListener("change", () => { drawMark(); if (isOpen($("layoutPop"))) drawThumbs(); relayout(); arrange.drawExpand(); });
 
 // for testing in the browser (not used by the app)
-window.__tessa = { player, speed, loadAndPlay, naturalStatus, scratch, cleanText };
+window.__tessa = { player, speed, loadAndPlay, naturalStatus, scratch, cleanText, arrange };

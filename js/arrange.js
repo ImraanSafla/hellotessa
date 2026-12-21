@@ -1,0 +1,193 @@
+// Moving things: drag a box by its grip onto a snap zone, drag the toolbar by its grip into a dashed slot,
+// and expand a box so the other one tucks away as a floating side tab. Desktop only (the phone is fixed).
+import { settings, setSettings } from "./settings.js";
+import { applyLayout, isPhone, canSideBySide, getExpanded, setExpanded } from "./layout.js";
+import { icon } from "./icons-dom.js";
+import { clock } from "./text.js";
+
+export function createArrange({ player, onChange }) {
+  const $ = id => document.getElementById(id);
+  const app = $("app");
+  const reduce = () => document.documentElement.classList.contains("rm") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- shared drag machinery ----------
+  // slots: [{ id, rect }] in page coordinates. Returns the slot under the pointer (or null) as it moves.
+  function dragSession(e, { slots, ghost, grab, onDrop, bodyClass }) {
+    const layer = document.createElement("div");
+    layer.className = "drag-layer"; layer.setAttribute("aria-hidden", "true");
+    const els = slots.map(s => {
+      const d = document.createElement("div");
+      d.className = "slot";
+      Object.assign(d.style, { left: `${s.rect.left}px`, top: `${s.rect.top}px`, width: `${s.rect.width}px`, height: `${s.rect.height}px` });
+      layer.append(d);
+      return d;
+    });
+    ghost.classList.add("lifted");
+    if (!reduce()) ghost.classList.add("t-lift");
+    const wrapG = document.createElement("div");
+    wrapG.className = "lifted-wrap"; wrapG.append(ghost);
+    document.body.append(layer, wrapG);
+    document.body.classList.add("dragging", bodyClass);
+    let over = null;
+    const place = ev => {
+      wrapG.style.transform = `translate(${ev.clientX - grab.x}px, ${ev.clientY - grab.y}px)`;
+      const hit = slots.findIndex(s => ev.clientX >= s.rect.left - 12 && ev.clientX <= s.rect.right + 12 && ev.clientY >= s.rect.top - 12 && ev.clientY <= s.rect.bottom + 12);
+      if (hit !== over) { els[over]?.classList.remove("on", "t-zone"); over = hit < 0 ? null : hit; if (over !== null) els[over].classList.add("on", "t-zone"); }
+    };
+    const end = drop => {
+      document.removeEventListener("pointermove", place);
+      document.removeEventListener("pointerup", up);
+      document.removeEventListener("keydown", esc, true);
+      layer.remove(); wrapG.remove();
+      document.body.classList.remove("dragging", bodyClass);
+      if (drop && over !== null) onDrop(slots[over].id);
+    };
+    const up = () => end(true);
+    const esc = ev => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); end(false); } };
+    document.addEventListener("pointermove", place);
+    document.addEventListener("pointerup", up);
+    document.addEventListener("keydown", esc, true);
+    place(e);
+  }
+
+  // start a drag only once the pointer has moved a little, so a plain click does nothing
+  function onGrip(handle, begin) {
+    handle.addEventListener("pointerdown", e => {
+      if (e.button !== 0 || isPhone()) return;
+      e.preventDefault();
+      const sx = e.clientX, sy = e.clientY;
+      const move = ev => {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+        stop();
+        begin(e, ev);
+      };
+      const stop = () => { document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", stop); };
+      document.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", stop);
+    });
+  }
+
+  const rect = (l, t, w, h) => ({ left: l, top: t, width: w, height: h, right: l + w, bottom: t + h });
+  const boxesArea = () => {
+    const a = $("playback").getBoundingClientRect(), b = $("scratch").getBoundingClientRect();
+    const l = Math.min(a.left, b.left), t = Math.min(a.top, b.top);
+    return rect(l, t, Math.max(a.right, b.right) - l, Math.max(a.bottom, b.bottom) - t);
+  };
+
+  // ---------- drag a box onto a snap zone (top band, left half, right half, bottom band) ----------
+  function boxDrag(which) { // "playback" or "scratch"
+    const box = $(which);
+    onGrip(box.querySelector(".grip"), (down, ev) => {
+      if (getExpanded()) return;
+      const area = boxesArea(), gap = 16;
+      const band = Math.min(140, Math.round(area.height * 0.26));
+      const mine = which === "playback";
+      // where each zone puts this box
+      const slots = [
+        { id: mine ? "playback-top" : "scratch-top", rect: rect(area.left, area.top, area.width, band) },
+        { id: mine ? "scratch-top" : "playback-top", rect: rect(area.left, area.bottom - band, area.width, band) },
+      ];
+      if (canSideBySide()) {
+        const mh = area.height - 2 * (band + gap), half = (area.width - gap) / 2;
+        slots.push({ id: mine ? "playback-left" : "scratch-left", rect: rect(area.left, area.top + band + gap, half, mh) });
+        slots.push({ id: mine ? "scratch-left" : "playback-left", rect: rect(area.left + half + gap, area.top + band + gap, half, mh) });
+      }
+      const r = box.getBoundingClientRect();
+      const ghost = box.cloneNode(true);
+      ghost.removeAttribute("id"); ghost.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+      ghost.style.width = `${Math.min(400, r.width)}px`; ghost.style.height = `${Math.min(258, r.height)}px`;
+      const scale = Math.min(400, r.width) / r.width;
+      const grab = { x: (down.clientX - r.left) * scale, y: Math.min(40, down.clientY - r.top) };
+      dragSession(ev, {
+        slots, ghost, grab, bodyClass: "dragging-boxes",
+        onDrop: id => { setSettings({ layout: id }); applyLayout(); onChange?.(); },
+      });
+    });
+  }
+  boxDrag("playback");
+  boxDrag("scratch");
+
+  // ---------- drag the toolbar into a slot: left strip, top, middle, bottom ----------
+  const grip = $("barGrip");
+  onGrip(grip, (down, ev) => {
+    const area = boxesArea(), wrapR = $("barWrap").getBoundingClientRect();
+    const full = rect(Math.min(area.left, wrapR.left), Math.min(area.top, wrapR.top), 0, 0);
+    full.right = Math.max(area.right, wrapR.right); full.bottom = Math.max(area.bottom, wrapR.bottom);
+    full.width = full.right - full.left; full.height = full.bottom - full.top;
+    const h = 80, gap = 18, x = full.left + h + gap, w = full.right - x;
+    const slots = [
+      { id: "left", rect: rect(full.left, full.top, h, full.height) },
+      { id: "top", rect: rect(x, full.top, w, h) },
+      { id: "bottom", rect: rect(x, full.bottom - h, w, h) },
+    ];
+    const side = settings.layout.endsWith("left") && canSideBySide();
+    if (!side && !getExpanded()) slots.push({ id: "middle", rect: rect(x, full.top + full.height / 2 - h / 2, w, h) });
+    const bar = $("bar"), r = bar.getBoundingClientRect();
+    const ghost = bar.cloneNode(true);
+    ghost.removeAttribute("id"); ghost.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+    ghost.querySelectorAll(".pop").forEach(p => p.remove());
+    ghost.classList.add("bar-ghost");
+    if (bar.getAttribute("aria-orientation") === "vertical") ghost.classList.add("vertical");
+    const grab = { x: down.clientX - r.left, y: down.clientY - r.top };
+    dragSession(ev, {
+      slots, ghost, grab, bodyClass: "dragging-bar",
+      onDrop: id => { setSettings({ toolbar: id }); applyLayout(); onChange?.(); },
+    });
+  });
+  // without a mouse: the grip is a button that moves the toolbar to its next place
+  const ORDER = ["bottom", "left", "top", "middle"];
+  grip.addEventListener("click", () => {
+    if (isPhone()) return;
+    let i = ORDER.indexOf(settings.toolbar);
+    let next = ORDER[(i + 1) % ORDER.length];
+    if (next === "middle" && (getExpanded() || (settings.layout.endsWith("left") && canSideBySide()))) next = "bottom";
+    setSettings({ toolbar: next }); applyLayout(); onChange?.();
+    grip.focus();
+  });
+
+  // ---------- expand and the floating side tab ----------
+  const sidetab = $("sidetab");
+  function drawExpand() {
+    const x = getExpanded();
+    for (const [which, key, name] of [["playback", "p", "playback"], ["scratch", "s", "scratchpad"]]) {
+      const b = document.querySelector(`[data-expand="${which}"]`);
+      const big = x === key;
+      b.setAttribute("aria-label", `${big ? "Shrink" : "Expand"} ${name}`);
+      b.dataset.tip = `${big ? "Shrink" : "Expand"} ${name}`;
+      b.replaceChildren(icon(big ? "shrink" : "expand"));
+      $(which).classList.toggle("big", big);
+    }
+    sidetab.hidden = !x || isPhone();
+    if (x) {
+      const other = x === "p" ? "Scratchpad" : "Playback";
+      sidetab.setAttribute("aria-label", `Open ${other.toLowerCase()}`);
+      sidetab.classList.toggle("with-progress", other === "Playback");
+      $("sidetabLabel").textContent = other;
+      drawSideProgress(player.state);
+    }
+  }
+  function drawSideProgress(st) {
+    if (getExpanded() !== "s") return;
+    const share = st.doc.words ? st.position / st.doc.words : 0;
+    $("sideFill").style.height = `${(share * 100).toFixed(1)}%`;
+    $("sideLeft").textContent = st.doc.words ? `${clock(st.left)} left` : "";
+  }
+  function expand(which) { // "p", "s" or null
+    setExpanded(which);
+    drawExpand();
+    onChange?.();
+  }
+  document.querySelectorAll("[data-expand]").forEach(b => b.addEventListener("click", () => {
+    const key = b.dataset.expand === "playback" ? "p" : "s";
+    expand(getExpanded() === key ? null : key);
+  }));
+  // the side tab opens the other box (it swaps which one is expanded)
+  sidetab.addEventListener("click", () => expand(getExpanded() === "p" ? "s" : "p"));
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && getExpanded() && !e.defaultPrevented && !document.querySelector(".pop:not([hidden])")) { expand(null); }
+  });
+  player.on(drawSideProgress);
+  drawExpand();
+
+  return { expand, drawExpand };
+}
