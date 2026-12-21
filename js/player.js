@@ -7,10 +7,10 @@ import * as device from "./voice-device.js";
 
 const PACE_START = 2.6; // words per second at 1x before Tessa has measured this voice (about 156 a minute)
 
-export function createPlayer({ speed = 1.5, voice = "Maeve" } = {}) {
+export function createPlayer({ speed = 1.5, voice = "Maeve", unlock } = {}) {
   let doc = parse("");
   let si = 0, wi = 0, playing = false, ticket = 0, handle = null, ended = false;
-  let engine = device;
+  let engine = device, nextEngine = null; // a new voice takes over at the next sentence break
   const pace = { wps: PACE_START, weight: 0 }; // learnt as Tessa reads
   const opts = { speed, voice };
   const listeners = new Set();
@@ -38,9 +38,11 @@ export function createPlayer({ speed = 1.5, voice = "Maeve" } = {}) {
 
   function speakHere() {
     halt();
+    if (nextEngine && (wi === 0 || !playing)) { engine = nextEngine; nextEngine = null; emit("engine"); }
     const my = ticket, s = doc.sentences[si], from = wi;
     const estimate = (s.words.length - from) / (pace.wps * opts.speed);
-    handle = engine.speak(s, from, { speed: opts.speed, voice: opts.voice, estimate }, {
+    const ahead = doc.sentences.slice(si + 1, si + 3);
+    handle = engine.speak(s, from, { speed: opts.speed, voice: opts.voice, estimate, ahead }, {
       onWord(w) { if (my !== ticket) return; wi = w; emit("word"); },
       onDone({ seconds }) {
         if (my !== ticket) return;
@@ -52,9 +54,15 @@ export function createPlayer({ speed = 1.5, voice = "Maeve" } = {}) {
       },
       onError(err) {
         if (my !== ticket) return;
+        console.warn("Tessa voice:", err);
+        if (engine !== device) { // the natural voice failed: carry on with the device's voice
+          engine = device; nextEngine = null;
+          emit("fallback");
+          speakHere();
+          return;
+        }
         playing = false; handle = null;
         emit("error");
-        console.warn("Tessa voice:", err);
       },
     });
   }
@@ -83,7 +91,7 @@ export function createPlayer({ speed = 1.5, voice = "Maeve" } = {}) {
     play() {
       if (!doc.sentences.length) return false;
       if (ended) { ended = false; si = 0; wi = 0; }
-      device.unlock();
+      device.unlock(); unlock?.();
       playing = true;
       emit("play");
       speakHere();
@@ -103,7 +111,7 @@ export function createPlayer({ speed = 1.5, voice = "Maeve" } = {}) {
       si = Math.max(0, Math.min(doc.sentences.length - 1, sentence));
       wi = Math.max(0, Math.min(doc.sentences[si].words.length - 1, word));
       ended = false;
-      if (play) { playing = true; device.unlock(); emit("jump"); speakHere(); }
+      if (play) { playing = true; device.unlock(); unlock?.(); emit("jump"); speakHere(); }
       else { halt(); playing = false; emit("jump"); }
     },
     next() { if (doc.sentences.length) api.jump(ended ? doc.sentences.length - 1 : si + 1); },
@@ -126,7 +134,12 @@ export function createPlayer({ speed = 1.5, voice = "Maeve" } = {}) {
       if (playing) speakHere();
       emit("voice");
     },
-    setEngine(e) { engine = e; if (playing) speakHere(); },
+    // switch voice engines: straight away when idle, at the next sentence break while reading
+    useEngine(e) {
+      if (e === engine) { nextEngine = null; return; }
+      if (playing) nextEngine = e; else { engine = e; emit("engine"); }
+    },
+    get engine() { return engine; },
     get pace() { return pace.wps; },
   };
   return api;

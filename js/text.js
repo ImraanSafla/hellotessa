@@ -3,7 +3,7 @@
 // Words are runs of non-space characters, so "first," keeps its comma: that's what the highlight pill covers.
 
 // Abbreviations that never end a sentence (the next word belongs to the same sentence).
-const NEVER_ENDS = /(?:^|\s|\()(?:Mr|Mrs|Ms|Mx|Dr|Prof|Sr|Jr|St|Mt|Rev|Gen|Col|Capt|Lt|Sgt|Hon|vs|approx|incl|e\.g|i\.e|cf|Fig|Vol)\.\s*$/i;
+const NEVER_ENDS = /(?:^|\s|\()(?:Mr|Mrs|Ms|Mx|Dr|Prof|Sr|Jr|Rev|Gen|Col|Capt|Lt|Sgt|Hon|vs|approx|incl|e\.g|i\.e|cf|Fig|Vol)\.\s*$/i;
 
 const sentenceSplitter = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("en", { granularity: "sentence" }) : null;
 
@@ -66,4 +66,27 @@ export function clock(seconds) {
   const s = Math.max(0, Math.round(seconds));
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = String(s % 60).padStart(2, "0");
   return h ? `${h}:${String(m).padStart(2, "0")}:${r}` : `${m}:${r}`;
+}
+
+// One word as the natural voice should hear it: symbols become words, quotes and dashes are straightened,
+// emojis dropped. "£2,450." becomes "2,450 pounds." The highlight still shows the original word.
+const MONEY = [["£", "pound", "pounds"], ["€", "euro", "euros"], ["$", "dollar", "dollars"], ["¥", "yen", "yen"], ["₹", "rupee", "rupees"]];
+export function sayable(word) {
+  let w = word
+    .replace(/[\p{Extended_Pictographic}\u200d\ufe0f\u{1F3FB}-\u{1F3FF}]/gu, "")
+    .replace(/[\u2018\u2019\u201a\u2032]/g, "'").replace(/[\u201c\u201d\u201e\u2033]/g, '"')
+    .replace(/\u2026/g, "...")
+    .replace(/[\u2013\u2014]+/g, ", ");
+  for (const [sym, one, many] of MONEY) {
+    w = w.replace(new RegExp(`^([("']*)\\${sym}\\s?(\\d[\\d,]*(?:\\.\\d+)?)([kmb]n?)?`, "i"), (_, pre, n, scale) => {
+      const big = scale ? { k: " thousand", m: " million", b: " billion", bn: " billion", mn: " million" }[scale.toLowerCase()] || "" : "";
+      return `${pre}${n}${big} ${n === "1" && !big ? one : many}`;
+    });
+  }
+  w = w.replace(/^([("']*)R\s?(\d[\d,]*(?:\.\d+)?)/, "$1$2 rand")
+    .replace(/(\d)%/g, "$1 percent")
+    .replace(/^&$/, "and").replace(/(\w)&(\w)/g, "$1 and $2")
+    .replace(/^@$/, "at").replace(/^\+$/, "plus").replace(/^=$/, "equals")
+    .replace(/[£€$¥₹]/g, "");
+  return w.replace(/^[,\s]+|[,\s]+$/g, m => (m.includes(",") ? "," : "")).trim();
 }

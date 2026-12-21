@@ -1,0 +1,193 @@
+// The natural voice: Phonon 31M by Gradium, run in the browser by blixt/phonon (both Apache 2.0).
+// Downloads about 44 MB once (from our own copies, with Hugging Face as a fall-back), then starts from the cache.
+// Speaks one sentence at a time with word timings, and gets the next sentences ready while you listen.
+//
+// Speed ("Voice talks faster too"): below 1.5x the 1x render plays at the chosen rate; from 1.5x the voice's own
+// faster render (1.3x pace) plays at speed / gain, where gain is how much shorter that render really is,
+// so 2x is really 2x. Pitch is kept either way.
+import { sayable } from "./text.js";
+
+const FILES = new URL("../voice/files/", import.meta.url);
+const OURS = [
+  ["phonon-31m-en.int8.bin", "phonon-31m-en.int8.bin"],
+  ["tokenizer.5.0.0.json", "tokenizer.5.0.0.json"],
+  ["voices.jsonl", "voices.jsonl"],
+  ["6PWnV0Nq4wu7RVBT.safetensors", "voices/6PWnV0Nq4wu7RVBT.safetensors"], // Maeve
+  ["_6Aslh2DxfmnRLmP.safetensors", "voices/_6Aslh2DxfmnRLmP.safetensors"], // Russell
+];
+const FAST_PACE = 1.3, FAST_FROM = 1.5, RATE = 24000;
+
+// The engine asks Hugging Face for its files; answer from our own copies, and fall back if ours fail.
+let redirected = false;
+function redirect() {
+  if (redirected) return;
+  redirected = true;
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (input, init) => {
+    const url = String(input?.url ?? input);
+    const hit = url.includes("huggingface.co") && OURS.find(([name]) => url.endsWith(name));
+    if (!hit) return realFetch(input, init);
+    try {
+      const r = await realFetch(new URL(hit[1], FILES), init);
+      if (r.ok) return r;
+    } catch { /* fall through */ }
+    return realFetch(input, init);
+  };
+}
+
+let tts = null, loading = null;
+export const naturalStatus = { state: "idle", backend: null };
+
+/** Loads the engine. progress(pct) is called while the 44 MB file downloads (first time only). */
+export function loadNatural({ progress, backend } = {}) {
+  if (tts) return Promise.resolve(tts);
+  if (loading) return loading;
+  redirect();
+  naturalStatus.state = "loading";
+  loading = import("../voice/engine/phonon.js")
+    .then(({ Phonon }) => Phonon.load({ progress, backend: backend || "auto" }))
+    .then(engine => {
+      tts = engine;
+      naturalStatus.state = "ready";
+      naturalStatus.backend = engine.backend?.name;
+      engine.lost.then(() => { // a GPU reset: forget it, so the next load starts it again
+        if (tts === engine) { tts = null; loading = null; naturalStatus.state = "idle"; clips.clear(); }
+      });
+      return engine;
+    })
+    .catch(err => { loading = null; naturalStatus.state = "failed"; throw err; });
+  return loading;
+}
+
+// ---------- rendering, one sentence at a time, in a queue so the one you need goes first ----------
+const clips = new Map(); // key -> Promise of a clip
+const MAX_CLIPS = 48;
+let queue = Promise.resolve();
+const gain = { Maeve: { v: 0, n: 0 }, Russell: { v: 0, n: 0 } };
+
+function key(s, mode, voice) { return `${voice}|${mode}|${s.text}`; }
+
+// The words as the voice should say them, and which of our words each spoken word belongs to.
+function spoken(s) {
+  const pieces = [], owner = [];
+  s.words.forEach((w, k) => {
+    const say = sayable(w.text);
+    if (!say) return;
+    if (!/[\p{L}\p{N}]/u.test(say)) { if (pieces.length) pieces[pieces.length - 1] += say; return; } // punctuation only
+    for (const part of say.split(/\s+/).filter(Boolean)) { pieces.push(part); owner.push(k); }
+  });
+  return { text: pieces.join(" "), pieces, owner };
+}
+
+function wav(pcm) {
+  const b = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+  const str = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+  str(0, "RIFF"); b.setUint32(4, 36 + pcm.length * 2, true); str(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+  b.setUint32(24, RATE, true); b.setUint32(28, RATE * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); str(36, "data"); b.setUint32(40, pcm.length * 2, true);
+  for (let i = 0; i < pcm.length; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i])) * 32767, true);
+  return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+}
+
+function render(s, mode, voice) {
+  const k = key(s, mode, voice);
+  if (clips.has(k)) { const c = clips.get(k); clips.delete(k); clips.set(k, c); return c; } // keep recent ones
+  const job = queue.then(async () => {
+    const engine = await loadNatural();
+    const { text, owner } = spoken(s);
+    if (!text) return { silent: true, starts: s.words.map(() => 0), length: 0 };
+    const t0 = performance.now();
+    const r = await engine.speak(text, { voice, speed: mode === "fast" ? FAST_PACE : 1 });
+    const length = r.audio.length / r.sampleRate;
+    // our word k starts when the first spoken word that belongs to it starts
+    const starts = s.words.map(() => null);
+    const n = r.words.length, m = owner.length;
+    r.words.forEach((w, j) => {
+      const k2 = owner[n === m ? j : Math.min(m - 1, Math.round(j * m / Math.max(1, n)))];
+      if (k2 !== undefined && starts[k2] === null) starts[k2] = w.start;
+    });
+    for (let k3 = starts.length - 1, next = length; k3 >= 0; k3--) starts[k3] = starts[k3] ?? next, next = starts[k3];
+    const made = length / ((performance.now() - t0) / 1000);
+    quick = quick ? quick * 0.7 + made * 0.3 : made;
+    return { url: wav(r.audio), starts, length, made };
+  });
+  queue = job.catch(() => {});
+  clips.set(k, job);
+  job.catch(() => clips.delete(k));
+  while (clips.size > MAX_CLIPS) { const [old, p] = clips.entries().next().value; clips.delete(old); p.then(c => c.url && URL.revokeObjectURL(c.url)).catch(() => {}); }
+  return job;
+}
+
+// How much shorter the 1.3x-pace render of this sentence really is. Where the device makes speech quickly
+// (most computers) both renders are made for every sentence, so each one is exact; on slower devices
+// the figure is learnt from the first few sentences and reused, which is close but not exact.
+let quick = 0; // how many times faster than real time this device makes speech
+async function gainFor(s, voice) {
+  const g = gain[voice] || (gain[voice] = { v: 0, n: 0 });
+  if (g.n >= 3 && quick < 8) return g.v;
+  const [a, b] = await Promise.all([render(s, "normal", voice), render(s, "fast", voice)]);
+  if (a.length > 1 && b.length > 0.5) {
+    const exact = a.length / b.length;
+    if (g.n < 20) { g.v = (g.v * g.n + exact) / (g.n + 1); g.n++; }
+    return exact;
+  }
+  return g.v || 1.25;
+}
+
+// ---------- playback ----------
+const audio = new Audio();
+audio.preservesPitch = audio.mozPreservesPitch = audio.webkitPreservesPitch = true;
+const SILENCE = wav(new Float32Array(2400));
+
+// iPhone only lets audio start inside a tap: play a moment of silence in the tap, then real audio may follow.
+export function unlockAudio() {
+  if (unlockAudio.done) return;
+  unlockAudio.done = true;
+  audio.src = SILENCE;
+  audio.play().catch(() => { unlockAudio.done = false; });
+}
+
+export const naturalVoice = {
+  name: "natural",
+  /** Same shape as the device voice: speak sentence s from word `from`, report words, then done. */
+  speak(s, from, opts, cb) {
+    let stopped = false, frame = 0, word = from, startedAt = 0;
+    const voice = opts.voice, speed = opts.speed, mode = speed >= FAST_FROM ? "fast" : "normal";
+    const stop = () => { stopped = true; cancelAnimationFrame(frame); audio.onended = audio.onerror = null; };
+
+    (async () => {
+      const [clip, g] = await Promise.all([render(s, mode, voice), mode === "fast" ? gainFor(s, voice) : 1]);
+      // get the next sentences ready while this one plays
+      for (const next of opts.ahead || []) (mode === "fast" ? gainFor(next, voice) : render(next, mode, voice)).catch(() => {});
+      if (stopped) return;
+      if (clip.silent) { cb.onDone({ seconds: 0 }); return; }
+      const rate = mode === "fast" ? speed / g : speed;
+      if (audio.src !== clip.url) {
+        audio.src = clip.url;
+        await new Promise((ok, no) => { audio.onloadedmetadata = ok; audio.onerror = () => no(new Error("This browser couldn't play the voice.")); });
+        if (stopped) return;
+      }
+      audio.defaultPlaybackRate = audio.playbackRate = rate;
+      audio.currentTime = from ? clip.starts[from] : 0;
+      audio.onended = () => { if (stopped) return; stop(); cb.onDone({ seconds: (performance.now() - startedAt) / 1000 }); };
+      await audio.play();
+      audio.playbackRate = rate;
+      startedAt = performance.now();
+      if (from) cb.onWord(from);
+      const follow = () => {
+        if (stopped) return;
+        const t = audio.currentTime;
+        let k = word;
+        while (k + 1 < clip.starts.length && clip.starts[k + 1] <= t) k++;
+        if (k !== word) { word = k; cb.onWord(k); }
+        frame = requestAnimationFrame(follow);
+      };
+      follow();
+    })().catch(err => { if (!stopped) { stop(); cb.onError?.(err); } });
+
+    return { stop() { if (stopped) return; stop(); audio.pause(); } };
+  },
+};
+
+/** For testing: how fast this device makes speech, and the learnt gain. */
+export const naturalInfo = () => ({ backend: naturalStatus.backend, quick: Math.round(quick), gain: { Maeve: gain.Maeve.v, Russell: gain.Russell.v }, clips: clips.size });
+export const _audio = audio; // for testing

@@ -7,6 +7,7 @@ import { togglePop, closePop, isOpen } from "./popups.js";
 import { createPlayer } from "./player.js";
 import { createReader, fmtSpeed } from "./highlight.js";
 import { createSpeed } from "./speed.js";
+import { loadNatural, naturalVoice, unlockAudio, naturalStatus } from "./voice-natural.js";
 
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
@@ -112,7 +113,7 @@ function countWords() {
 $("pad").addEventListener("input", () => { notes[active].text = $("pad").value; countWords(); });
 
 // ---------- playback ----------
-const player = createPlayer({ speed: settings.speed, voice: settings.voice });
+const player = createPlayer({ speed: settings.speed, voice: settings.voice, unlock: unlockAudio });
 createReader(player, {
   read: $("read"), empty: $("readEmpty"), fill: $("fill"), knob: $("knob"),
   progress: $("progress"), left: $("left"), saved: $("saved"),
@@ -128,6 +129,45 @@ player.on(st => {
   b.setAttribute("aria-label", label); b.dataset.tip = label;
   b.replaceChildren(icon(st.playing ? "pause" : "play"));
 });
+
+// ---------- the natural voice: downloads on first use (the device voice reads meanwhile), then from the cache ----------
+const ring = document.querySelector(".ring circle"), RING = 2 * Math.PI * 15;
+function showRing(pct) {
+  const r = $("orb");
+  r.classList.toggle("loading", pct !== null);
+  if (pct !== null) ring.style.strokeDashoffset = String(RING * (1 - Math.max(0.02, pct / 100)));
+}
+let noteTimer = 0;
+function note(text, { fade = 0 } = {}) {
+  const n = $("vnote");
+  clearTimeout(noteTimer);
+  if (!text) { n.hidden = true; return; }
+  n.hidden = false; n.classList.remove("going"); n.textContent = text;
+  if (fade) noteTimer = setTimeout(() => { n.classList.add("going"); noteTimer = setTimeout(() => { n.hidden = true; }, 400); }, fade);
+}
+function startNatural({ quiet = false } = {}) {
+  if (naturalStatus.state === "loading" || naturalStatus.state === "ready") return;
+  if (!quiet) { showRing(0); note("Getting the natural voice ready"); }
+  loadNatural({
+    backend: params.get("engine") === "cpu" ? "cpu" : undefined, // test switch: the processor version
+    progress: pct => { if (quiet) return; showRing(pct); note(`Getting the natural voice ready ${Math.min(99, Math.round(pct))}%`); },
+  }).then(() => {
+    showRing(null);
+    player.useEngine(naturalVoice);
+    if (!settings.naturalVoice) { setSettings({ naturalVoice: true }); note("Natural voice ready", { fade: 2200 }); }
+    else note("");
+  }).catch(err => {
+    console.warn("Tessa natural voice:", err);
+    showRing(null); note("");
+    toast("The natural voice couldn't load, so Tessa is using this device's voice.", 4200);
+  });
+}
+player.on((st, why) => {
+  if (why === "play" && naturalStatus.state === "idle") startNatural();
+  if (why === "fallback") toast("The natural voice couldn't load, so Tessa is using this device's voice.", 4200);
+});
+if (params.get("voice") === "device") naturalStatus.state = "off"; // test switch: built-in voice only
+else if (settings.naturalVoice) startNatural({ quiet: true }); // downloaded before: start it from the cache now
 
 function play() {
   if (!player.toggle() && player.empty) toast("Paste something and press play");
@@ -264,4 +304,4 @@ document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click
 phoneQuery.addEventListener("change", () => { drawMark(); if (isOpen($("layoutPop"))) drawThumbs(); relayout(); });
 
 // for testing in the browser (not used by the app)
-window.__tessa = { player, speed, loadAndPlay };
+window.__tessa = { player, speed, loadAndPlay, naturalStatus };

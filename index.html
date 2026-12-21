@@ -24,7 +24,7 @@ try {
 
 <div class="app" id="app">
   <header class="top">
-    <div class="mark"><span class="mark-orb" id="orb"></span><h1>Tessa</h1></div>
+    <div class="mark"><span class="mark-orb-wrap"><span class="mark-orb" id="orb"></span><svg class="ring" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15"/></svg></span><h1>Tessa</h1></div>
     <div class="top-actions">
       <div class="anchor">
         <button type="button" class="hb tb" id="layoutBtn" aria-label="Layout" aria-haspopup="dialog" aria-expanded="false" data-tip="Layout" data-key="L"><span data-i="layout"></span></button>
@@ -61,6 +61,7 @@ try {
 
     <div class="bar-wrap" id="barWrap">
       <span class="halo" aria-hidden="true"></span>
+      <div class="vnote" id="vnote" role="status" hidden></div>
       <div class="bar" id="bar" role="toolbar" aria-label="Controls" aria-orientation="horizontal">
         <button type="button" class="b tb only-desk" id="sendBtn" aria-label="Send scratchpad to playback" data-tip="Send scratchpad to playback" data-key="⌘↩"><span data-i="send"></span></button>
         <button type="button" class="b tb only-phone" id="upBtn" aria-label="Send scratchpad to playback"><span data-i="up"></span></button>
