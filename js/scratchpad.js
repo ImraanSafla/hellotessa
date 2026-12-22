@@ -83,13 +83,14 @@ export function createScratchpad({ tabsEl, padsEl, countEl, newBtn, onSend, onTi
   let armed = null, armTimer = 0;
   function askClose(note, x) {
     if (!note.ta.value.trim() || armed === note) { armed = null; close(note); return; }
-    armed = note; x.classList.add("armed"); x.setAttribute("aria-label", `Click again to close ${note.name}`);
+    armed = note; x.classList.add("armed");
     onTip?.(x, "Click again to close");
     clearTimeout(armTimer);
     armTimer = setTimeout(() => { armed = null; draw(); }, 2500);
   }
 
   function draw() {
+    const onTab = document.activeElement?.closest?.("[role=tab]") && tabsEl.contains(document.activeElement); // redrawing mustn't lose the keyboard's place
     tabsEl.replaceChildren(...notes.map(note => {
       const tab = document.createElement("div");
       tab.className = "tab tb"; tab.setAttribute("role", "tab"); tab.tabIndex = note === active ? 0 : -1;
@@ -97,9 +98,10 @@ export function createScratchpad({ tabsEl, padsEl, countEl, newBtn, onSend, onTi
       tab.dataset.tip = "Double-click to rename";
       const name = document.createElement("span");
       name.className = "tab-name"; name.textContent = note.name;
-      const x = document.createElement("button");
-      x.type = "button"; x.className = "tab-x"; x.tabIndex = -1;
-      x.setAttribute("aria-label", `Close ${note.name}`);
+      // the x is for the pointer; from the keyboard it's Delete (and F2 renames), which screen readers are told about
+      const x = document.createElement("span");
+      x.className = "tab-x"; x.setAttribute("aria-hidden", "true");
+      tab.setAttribute("aria-description", "Delete to close, F2 to rename");
       x.append(icon("close"));
       x.addEventListener("click", e => { e.stopPropagation(); askClose(note, x); });
       tab.append(name, x);
@@ -123,7 +125,9 @@ export function createScratchpad({ tabsEl, padsEl, countEl, newBtn, onSend, onTi
       dragToReorder(tab, note);
       return tab;
     }));
-    tabsEl.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const now = tabsEl.querySelector('[aria-selected="true"]');
+    now?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (onTab) now?.focus({ preventScroll: true });
   }
 
   // drag a tab sideways to reorder

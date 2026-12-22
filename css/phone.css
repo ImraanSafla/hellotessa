@@ -62,7 +62,11 @@
 }
 
 @media (max-width: 767px) {
-  .vnote { margin-left: 0; font-size: 12px; } /* shorter words here too: see note() in main.js */
+  .vnote { margin-left: 0; font-size: 12px; } /* shorter words here too: see drawVoices() in main.js */
+  .mark { gap: 8px; }
+  .getv { margin-left: 0; height: 32px; padding: 0 9px 0 8px; gap: 5px; font-size: 12px; }
+  .getv svg { width: 15px; height: 15px; }
+  .getv::after { content: ""; position: absolute; inset: -6px 0; } /* a full 44px of touch */
 }
 
 @media (max-width: 767px) {
@@ -105,3 +109,4 @@ button, .tab { touch-action: manipulation; } /* no zoom on a quick double tap */
   .tb:hover { background-image: none !important; }
   .tb:hover svg, .tb:hover svg * { translate: none !important; rotate: none !important; scale: none !important; animation: none !important; }
 }
+@media (max-width: 379px) { .getv-down { display: none; } } /* the smallest phones: the words are enough */

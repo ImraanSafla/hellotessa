@@ -98,6 +98,25 @@ svg { display: block; flex: none; }
 .saved { color: var(--t-accent); font-weight: 700; }
 .box-foot-row { flex-direction: row; justify-content: space-between; padding: 12px 28px; font: var(--t-type-small); color: var(--t-muted); }
 .num { font-variant-numeric: tabular-nums; }
+/* version and build, in the middle whatever the word count does; opens the About card */
+.box-foot-row > :first-child, .box-foot-row > .num { flex: 1; }
+.box-foot-row > .num { text-align: right; }
+.ver { position: relative; flex: none; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+.ver::after { content: ""; position: absolute; inset: -13px 0; }
+.ver:hover, .ver.on { color: var(--t-ink); }
+
+/* ---------- About card ---------- */
+.pop-about { position: fixed; z-index: 21; width: min(320px, calc(100vw - 24px)); }
+.pop-about .pop-card { padding: 16px 18px 18px; transform-origin: 50% 100%; animation: popUp var(--t-dur-open) var(--t-spring) both; }
+.pop-about.below .pop-card { transform-origin: 50% 0; animation-name: popDrop; }
+.pop-about.closing .pop-card { animation: popOut var(--t-dur-close) ease both; }
+.pop-about h2 { margin: 0; font: 600 15px var(--t-font); font-variant-numeric: tabular-nums; }
+.pop-about p { margin: 0; font: 400 14px/1.5 var(--t-font); color: var(--t-muted); }
+.pop-about p + p { margin-top: 8px; }
+.pop-about a { color: var(--t-accent); text-underline-offset: 2px; }
+
+/* spoken by screen readers only */
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* scratchpad */
 .tabs { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; }
@@ -265,6 +284,17 @@ html.rm *, html.rm *::before, html.rm *::after { animation: none !important; tra
   transition: opacity .4s ease;
 }
 .vnote.going { opacity: 0; }
+/* the voices aren't on this device yet: a warning and a download button, which turns into the progress bar in the same place */
+.getv {
+  position: relative; isolation: isolate; flex: none; display: flex; align-items: center; gap: 7px;
+  height: 34px; margin-left: 6px; padding: 0 12px 0 10px; border: 0; border-radius: 999px; white-space: nowrap;
+  background-color: var(--t-button); color: var(--t-ink); font: 600 14px var(--t-font); font-variant-numeric: tabular-nums;
+}
+.getv svg { width: 18px; height: 18px; }
+.getv-warn { color: var(--t-warn); }
+.getv-fill { position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--t-accent) 26%, transparent); border-radius: inherit; clip-path: inset(0 calc(100% - var(--got, 0%)) 0 0); transition: clip-path .3s ease; }
+.getv.loading { padding: 0 14px; cursor: default; }
+.getv.loading > [data-i] { display: none; }
 
 /* ---------- scratchpad notes ---------- */
 .pads { position: relative; overflow: hidden; }
@@ -353,8 +383,7 @@ button.grip { flex: none; position: relative; padding: 0; border: 0; background:
 .bar-ghost.vertical .sep { width: 36px; height: 1px; }
 body.dragging, body.dragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
 body.dragging-boxes .work > .box { visibility: hidden; }
-body.dragging-bar .work > .box { opacity: .4; filter: saturate(.6); }
-body.dragging-bar #barWrap { visibility: hidden; }
+body.dragging-bar .work > .box, body.dragging-bar #barWrap { visibility: hidden; }
 
 /* ---------- expand: one box fills the space, the other becomes a floating side tab ---------- */
 .work[data-expand="p"] #scratch, .work[data-expand="s"] #playback { display: none; }

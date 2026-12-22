@@ -16,7 +16,7 @@ export function openPop(pop, button, { onClose } = {}) {
   current = { pop, button, onClose };
   const visible = el => el && el.getClientRects().length > 0;
   const first = [...pop.querySelectorAll('[aria-checked="true"], button.on, button:not(.pop-x)')].find(visible);
-  first?.focus({ preventScroll: true });
+  (first || pop.querySelector("a"))?.focus({ preventScroll: true });
 }
 
 export function closePop({ focus = true } = {}) {
@@ -40,6 +40,12 @@ export function togglePop(pop, button, opts) {
 document.addEventListener("pointerdown", e => {
   if (!current) return;
   if (current.pop.contains(e.target) || current.button.contains(e.target)) return;
+  closePop({ focus: false });
+});
+// tabbing out of an open card closes it
+document.addEventListener("focusout", e => {
+  const to = e.relatedTarget;
+  if (!current || !to || !current.pop.contains(e.target) || current.pop.contains(to) || current.button.contains(to)) return;
   closePop({ focus: false });
 });
 document.addEventListener("keydown", e => {

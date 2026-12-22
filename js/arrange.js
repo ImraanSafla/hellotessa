@@ -29,10 +29,13 @@ export function createArrange({ player, onChange }) {
     wrapG.className = "lifted-wrap"; wrapG.append(ghost);
     document.body.append(layer, wrapG);
     document.body.classList.add("dragging", bodyClass);
-    let over = null;
+    let over = null, away = false;
     const place = ev => {
       wrapG.style.transform = `translate(${ev.clientX - grab.x}px, ${ev.clientY - grab.y}px)`;
-      const hit = slots.findIndex(s => ev.clientX >= s.rect.left - 12 && ev.clientX <= s.rect.right + 12 && ev.clientY >= s.rect.top - 12 && ev.clientY <= s.rect.bottom + 12);
+// a grip can start inside someone else's area, so a small slip still counts as home
+      away ||= Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) > 48;
+      const at = slots.findIndex(s => ev.clientX >= s.rect.left - 8 && ev.clientX <= s.rect.right + 8 && ev.clientY >= s.rect.top - 8 && ev.clientY <= s.rect.bottom + 8);
+      const own = slots.findIndex(s => s.id === home), hit = away || own < 0 ? at : own;
       if (hit !== over) { els[over]?.classList.remove("on", "t-zone"); over = hit < 0 ? null : hit; if (over !== null) els[over].classList.add("on", "t-zone"); }
     };
     const end = drop => {
@@ -77,24 +80,23 @@ export function createArrange({ player, onChange }) {
     return rect(l, t, Math.max(a.right, b.right) - l, Math.max(a.bottom, b.bottom) - t);
   };
 
-  // ---------- drag a box onto a snap zone (top band, left half, right half, bottom band) ----------
+  // ---------- drag a box onto a drop area ----------
   function boxDrag(which) { // "playback" or "scratch"
     const box = $(which);
     onGrip(box.querySelector(".grip"), (down, ev) => {
       if (getExpanded()) return;
       const area = boxesArea(), gap = 16;
-      const band = Math.min(140, Math.round(area.height * 0.26));
       const mine = which === "playback";
-      // where each zone puts this box
-      const slots = [
-        { id: mine ? "playback-top" : "scratch-top", rect: rect(area.left, area.top, area.width, band) },
-        { id: mine ? "scratch-top" : "playback-top", rect: rect(area.left, area.bottom - band, area.width, band) },
-      ];
-      if (canSideBySide()) {
-        const mh = area.height - 2 * (band + gap), half = (area.width - gap) / 2;
-        slots.push({ id: mine ? "playback-left" : "scratch-left", rect: rect(area.left, area.top + band + gap, half, mh) });
-        slots.push({ id: mine ? "scratch-left" : "playback-left", rect: rect(area.left + half + gap, area.top + band + gap, half, mh) });
+      // the drop areas, as drawn in Figma: a tall left, a tall right, then a wide top and bottom beside them.
+      // Each one says where the box will go, not where it sits on the page. Too narrow for side by side: top and bottom only.
+      const slots = [], sides = canSideBySide(), tall = Math.round((area.width - 2 * gap) * 0.255);
+      if (sides) {
+        slots.push({ id: mine ? "playback-left" : "scratch-left", rect: rect(area.left, area.top, tall, area.height) });
+        slots.push({ id: mine ? "scratch-left" : "playback-left", rect: rect(area.left + tall + gap, area.top, tall, area.height) });
       }
+      const x = sides ? area.left + 2 * (tall + gap) : area.left, half = (area.height - gap) / 2;
+      slots.push({ id: mine ? "playback-top" : "scratch-top", rect: rect(x, area.top, area.right - x, half) });
+      slots.push({ id: mine ? "scratch-top" : "playback-top", rect: rect(x, area.top + half + gap, area.right - x, half) });
       const r = box.getBoundingClientRect();
       const ghost = box.cloneNode(true);
       ghost.removeAttribute("id"); ghost.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
@@ -112,21 +114,22 @@ export function createArrange({ player, onChange }) {
   boxDrag("playback");
   boxDrag("scratch");
 
-  // ---------- drag the toolbar into a slot: left strip, top, middle, bottom ----------
+  // ---------- drag the toolbar into a drop area ----------
   const grip = $("barGrip");
   onGrip(grip, (down, ev) => {
     const area = boxesArea(), wrapR = $("barWrap").getBoundingClientRect();
     const full = rect(Math.min(area.left, wrapR.left), Math.min(area.top, wrapR.top), 0, 0);
     full.right = Math.max(area.right, wrapR.right); full.bottom = Math.max(area.bottom, wrapR.bottom);
     full.width = full.right - full.left; full.height = full.bottom - full.top;
-    const h = 80, gap = 18, x = full.left + h + gap, w = full.right - x;
-    const slots = [
-      { id: "left", rect: rect(full.left, full.top, h, full.height) },
-      { id: "top", rect: rect(x, full.top, w, h) },
-      { id: "bottom", rect: rect(x, full.bottom - h, w, h) },
-    ];
+    // the drop areas, as drawn in Figma: a tall left, then wide ones stacked beside it (top, bottom, and middle when the boxes are stacked)
+    const gap = 16, tall = Math.round((full.width - gap) * 0.305), x = full.left + tall + gap, w = full.right - x;
     const side = settings.layout.endsWith("left") && canSideBySide();
-    if (!side && !getExpanded()) slots.push({ id: "middle", rect: rect(x, full.top + full.height / 2 - h / 2, w, h) });
+    const wide = side || getExpanded() ? ["top", "bottom"] : ["top", "middle", "bottom"];
+    const h = (full.height - gap * (wide.length - 1)) / wide.length;
+    const slots = [
+      { id: "left", rect: rect(full.left, full.top, tall, full.height) },
+      ...wide.map((id, i) => ({ id, rect: rect(x, full.top + i * (h + gap), w, h) })),
+    ];
     const bar = $("bar"), r = bar.getBoundingClientRect();
     const ghost = bar.cloneNode(true);
     ghost.removeAttribute("id"); ghost.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));

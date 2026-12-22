@@ -1,4 +1,5 @@
 // Tessa: starts everything and wires the parts together.
+import { VERSION, BUILD, DATE } from "./version.js";
 import { icon } from "./icons-dom.js";
 import { oceanMarble, pauseOceanTurbulence } from "./ocean-marble.js";
 import { settings, setSettings } from "./settings.js";
@@ -14,7 +15,7 @@ import { createSpeed } from "./speed.js";
 import { createScratchpad } from "./scratchpad.js";
 import { createArrange } from "./arrange.js";
 import { cleanText } from "./clean.js";
-import { loadNatural, naturalVoice, unlockAudio, naturalStatus } from "./voice-natural.js";
+import { loadNatural, voicesHere, naturalVoice, unlockAudio, naturalStatus } from "./voice-natural.js";
 
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
@@ -34,12 +35,15 @@ function fillIcons(scope = document) {
 }
 
 // ---------- a brief note at the top (speed changes from the keyboard, paste problems) ----------
+// said aloud by screen readers, never shown
+function announce(text) { $("live").textContent = ""; requestAnimationFrame(() => { $("live").textContent = text; }); }
 let toastEl = null, toastTimer = 0;
 function toast(text, ms = 1400) {
   toastEl?.remove();
   toastEl = document.createElement("div");
-  toastEl.className = "toast"; toastEl.setAttribute("role", "status"); toastEl.textContent = text;
+  toastEl.className = "toast"; toastEl.setAttribute("aria-hidden", "true"); toastEl.textContent = text;
   document.body.append(toastEl);
+  announce(text);
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { toastEl?.remove(); toastEl = null; }, ms);
 }
@@ -54,6 +58,7 @@ function drawMark() {
 function applyTheme() {
   const t = currentTheme();
   root.dataset.theme = t;
+  document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#141416" : "#f8f8f6";
   const next = t === "dark" ? "light" : "dark";
   const btn = $("themeBtn");
   btn.setAttribute("aria-label", `Switch to ${next}`);
@@ -87,7 +92,8 @@ function drawThumbs() {
     inner.style.flexDirection = dir;
     inner.innerHTML = [...order].map(c => `<i class="${c}"></i>`).join("");
     b.append(inner);
-    b.addEventListener("click", () => { moveLayout(() => { setSettings({ layout: id }); relayout(); }); drawThumbs(); closePop(); });
+    b.addEventListener("click", () => { moveLayout(() => { setSettings({ layout: id, toolbar: "bottom" }); relayout(); }); drawThumbs(); // a picked layout starts clean, with the toolbar at the bottom
+      closePop(); });
     return b;
   }));
 }
@@ -113,7 +119,7 @@ function drawSend() {
 const scratch = createScratchpad({
   tabsEl: $("tabs"), padsEl: $("pads"), countEl: $("count"), newBtn: $("newTab"),
   onSend: text => sendToPlayback(text),
-  onTip: (el, text) => { el.dataset.tip = text; showTip(el); clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, 2500); },
+  onTip: (el, text) => { announce("This note has text. Press Delete again to close it."); el.dataset.tip = text; showTip(el); clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, 2500); },
 });
 // the most recently edited note replaces the playback text and waits there: reading starts only when you press play
 function sendToPlayback(text) {
@@ -157,30 +163,54 @@ function note(text, { fade = 0 } = {}) {
   n.hidden = false; n.classList.remove("going"); n.textContent = text;
   if (fade) noteTimer = setTimeout(() => { n.classList.add("going"); noteTimer = setTimeout(() => { n.hidden = true; }, 400); }, fade);
 }
+// The button beside the wordmark. "need": the voices aren't on this device, so it warns and offers the download;
+// "loading": the same button is the progress bar; null: nothing to show.
+let voicesState = null, voicesPct = 0;
+function drawVoices(state = voicesState, pct = voicesPct) {
+  voicesState = state; voicesPct = pct;
+  const b = $("getVoices"), phone = isPhone(), loading = state === "loading", got = Math.min(99, Math.round(pct));
+  b.hidden = !state;
+  if (!state) { showRing(null); return; }
+  b.classList.toggle("loading", loading);
+  b.style.setProperty("--got", loading ? `${got}%` : "0%");
+  $("getVoicesText").textContent = loading ? `${phone ? "Voices" : "Getting the voices"} ${got}%` : phone ? "Get voices" : "Download the voices";
+  b.setAttribute("aria-label", loading ? `Getting the voices, ${got}%` : phone ? "Get voices: download Maeve and Russell, 44 MB" : "Download the voices, Maeve and Russell, 44 MB");
+  b.setAttribute("aria-disabled", String(loading));
+  loading ? b.removeAttribute("data-tip") : (b.dataset.tip = "Maeve and Russell, 44 MB, once. Until then you'll hear this device's own voice");
+  showRing(loading ? pct : null);
+}
+// quiet: the voices are already here, so they start without any fuss
 function startNatural({ quiet = false } = {}) {
-  if (naturalStatus.state === "loading" || naturalStatus.state === "ready") return;
-  if (!quiet) { showRing(0); note(isPhone() ? "Natural voice" : "Getting the natural voice ready"); }
+  if (naturalStatus.state !== "idle" && naturalStatus.state !== "failed") return;
+  if (!quiet) { announce("Getting the voices"); hideTip(); drawVoices("loading", 0); }
   loadNatural({
     backend: params.get("engine") === "cpu" ? "cpu" : undefined, // test switch: the processor version
-    progress: pct => { if (quiet) return; showRing(pct); note(`${isPhone() ? "Natural voice" : "Getting the natural voice ready"} ${Math.min(99, Math.round(pct))}%`); },
+    progress: pct => { if (!quiet) drawVoices("loading", pct); },
   }).then(() => {
-    showRing(null);
+    const focused = document.activeElement === $("getVoices");
+    drawVoices(null);
+    if (focused) $("playBtn").focus({ preventScroll: true }); // the button has gone, so the keyboard moves to the next step
     player.useEngine(naturalVoice);
-    if (!settings.naturalVoice) { setSettings({ naturalVoice: true }); note("Natural voice ready", { fade: 2200 }); }
-    else note("");
+    setSettings({ naturalVoice: true });
+    if (!quiet) { note("Voices ready", { fade: 2200 }); announce("Voices ready"); }
   }).catch(err => {
     console.warn("Tessa natural voice:", err);
-    showRing(null); note("");
+    drawVoices("need", 0); // so it can be tried again
     toast("The natural voice couldn't load, so Tessa is using this device's voice.", 4200);
   });
 }
+$("getVoices").addEventListener("click", () => { if (voicesState === "need") startNatural(); });
 player.on((st, why) => {
-  if (why === "play" && naturalStatus.state === "idle") startNatural();
+  // pressing play without them fetches them too, and they take over as soon as they're here
+  if (why === "play" && naturalStatus.state === "idle") startNatural({ quiet: voicesState !== "need" });
   if (why === "error") toast("The voice didn't start. Press play to try again.", 3200);
   if (why === "fallback") toast("The natural voice couldn't load, so Tessa is using this device's voice.", 4200);
 });
 if (params.get("voice") === "device") naturalStatus.state = "off"; // test switch: built-in voice only
-else if (settings.naturalVoice) startNatural({ quiet: true }); // downloaded before: start it from the cache now
+else voicesHere().then(here => {
+  if (naturalStatus.state !== "idle") return;
+  here ? startNatural({ quiet: true }) : drawVoices("need", 0);
+});
 
 function play() {
   if (!player.toggle() && player.empty) toast("Paste something and press play");
@@ -310,8 +340,23 @@ function toggleSpeedPop() {
   togglePop($("speedPop"), $("speedBtn"));
 }
 
+// ---------- version and About ----------
+$("verBtn").textContent = `v${VERSION} · build ${BUILD}`;
+$("verBtn").setAttribute("aria-label", `v${VERSION} · build ${BUILD}, about Tessa`);
+$("aboutTitle").textContent = `Tessa ${VERSION}`;
+$("aboutBuild").textContent = `Build ${BUILD}, ${DATE}`;
+function toggleAbout() {
+  const pop = $("aboutPop"), btn = $("verBtn");
+  togglePop(pop, btn);
+  if (!isOpen(pop)) return;
+  const r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, below = r.top - h - 20 < 8;
+  pop.classList.toggle("below", below);
+  pop.style.left = `${Math.max(12, Math.min(root.clientWidth - w - 12, r.left + r.width / 2 - w / 2))}px`;
+  pop.style.top = `${below ? r.bottom + 14 : r.top - h - 14}px`;
+}
+
 // ---------- living background: drifts to whatever you're busy with (js/ambient.js) ----------
-addEventListener("resize", () => { settle(); drawSend(); ambient?.place({ now: true }); });
+addEventListener("resize", () => { if (isOpen($("aboutPop"))) closePop({ focus: false }); settle(); drawSend(); ambient?.place({ now: true }); });
 
 // ---------- tooltip: name and shortcut, for mouse and keyboard ----------
 const tip = $("tip");
@@ -340,10 +385,21 @@ document.addEventListener("focusout", hideTip);
 document.addEventListener("pointerdown", hideTip);
 document.addEventListener("scroll", hideTip, true);
 
+// ---------- keyboard: in a set of choices the arrow keys move between them, as people using a keyboard expect ----------
+document.addEventListener("keydown", e => {
+  const group = e.target.closest?.("[role=radiogroup]"), step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+  if (!group || !step) return;
+  e.preventDefault();
+  const all = [...group.querySelectorAll("[role=radio]")], next = all[(all.indexOf(e.target) + step + all.length) % all.length];
+  next.focus();
+  if (next.dataset.voice) next.click(); // picking a layout closes the card, so there the arrows only move and Enter picks
+});
+
 // ---------- keyboard: shortcuts only when not typing in a text box ----------
 function typing(el) { return !!el && (el.tagName === "TEXTAREA" || el.tagName === "INPUT" || el.isContentEditable); }
 const PRESETS = [0.8, 1, 1.2, 1.5, 2, 2.5];
 document.addEventListener("keydown", e => {
+  if (e.defaultPrevented) return; // already dealt with by the thing that has focus
   // Paste & Play works from anywhere, even while typing
   if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "v") { e.preventDefault(); pasteAndPlay(); return; }
   if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -386,6 +442,7 @@ createMedia(player);
 $("themeBtn").addEventListener("click", toggleTheme);
 $("layoutBtn").addEventListener("click", toggleLayoutPop);
 $("playBtn").addEventListener("click", play);
+$("verBtn").addEventListener("click", toggleAbout);
 $("pasteBtn").addEventListener("click", pasteAndPlay);
 $("voiceBtn").addEventListener("click", toggleVoicePop);
 $("speedBtn").addEventListener("click", toggleSpeedPop);
@@ -396,7 +453,7 @@ $("binScratch").addEventListener("click", () => scratch.clearActive());
 $("sendBtn").addEventListener("click", () => scratch.send());
 $("upBtn").addEventListener("click", () => scratch.send());
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closePop()));
-phoneQuery.addEventListener("change", () => { settle(); closePop({ focus: false }); placeVoicePop(); drawMark(); if (isOpen($("layoutPop"))) drawThumbs(); relayout(); arrange.drawExpand(); });
+phoneQuery.addEventListener("change", () => { settle(); closePop({ focus: false }); placeVoicePop(); drawMark(); drawVoices(); if (isOpen($("layoutPop"))) drawThumbs(); relayout(); arrange.drawExpand(); });
 
 // for testing in the browser (not used by the app)
 window.__tessa = { player, speed, loadAndPlay, naturalStatus, scratch, cleanText, arrange, ambient };

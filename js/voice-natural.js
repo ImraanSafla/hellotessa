@@ -61,6 +61,12 @@ function redirect() {
 let tts = null, loading = null;
 export const naturalStatus = { state: "idle", backend: null };
 
+/** Is the big voice file still on this device? Browsers may clear it by themselves, so this looks rather than remembers. */
+export async function voicesHere() {
+  try { return (await (await caches.open("phonon-webgpu")).keys()).some(r => r.url.endsWith(OURS[0][0])); }
+  catch { return false; }
+}
+
 /** Loads the engine. progress(pct) is called while the 44 MB file downloads (first time only). */
 export function loadNatural({ progress, backend } = {}) {
   if (tts) return Promise.resolve(tts);

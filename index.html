@@ -13,6 +13,12 @@ try {
   document.documentElement.dataset.theme = t;
 } catch (e) { document.documentElement.dataset.theme = "light"; }
 </script>
+<link rel="icon" href="icons/favicon-light.png" type="image/png" sizes="96x96">
+<link rel="icon" href="icons/favicon-dark.png" type="image/png" sizes="96x96" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icons/app-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Tessa">
+<meta name="theme-color" content="#f8f8f6">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/motion.css">
 <link rel="stylesheet" href="css/ocean-marble.css">
@@ -24,7 +30,7 @@ try {
 
 <div class="app" id="app">
   <header class="top">
-    <div class="mark"><span class="mark-orb-wrap"><span class="mark-orb" id="orb"></span><svg class="ring" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15"/></svg></span><h1>Tessa</h1><div class="vnote" id="vnote" role="status" hidden></div></div>
+    <div class="mark"><span class="mark-orb-wrap"><span class="mark-orb" id="orb"></span><svg class="ring" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15"/></svg></span><h1>Tessa</h1><button type="button" class="getv tb" id="getVoices" hidden><span class="getv-fill" aria-hidden="true"></span><span class="getv-warn" data-i="warn"></span><span id="getVoicesText"></span><span class="getv-down" data-i="get"></span></button><div class="vnote" id="vnote" hidden></div></div>
     <div class="top-actions">
       <div class="anchor only-phone" id="headVoice">
         <button type="button" class="hb tb" id="headVoiceBtn" aria-label="Voice: Maeve" aria-haspopup="dialog" aria-expanded="false"><span data-i="maeve"></span></button>
@@ -51,13 +57,13 @@ try {
         <button type="button" class="ib tb" id="binPlayback" aria-label="Clear playback" data-tip="Clear playback"><span data-i="bin"></span></button>
         <button type="button" class="ib tb" data-expand="playback" aria-label="Expand playback" data-tip="Expand playback"><span data-i="expand"></span></button>
       </div>
-      <div class="box-body read" id="read" tabindex="0" aria-label="Text being read">
+      <div class="box-body read" id="read" role="region" tabindex="0" aria-label="Text being read">
         <p class="empty" id="readEmpty"><span data-i="paste"></span>Paste something and press play</p>
       </div>
       <div class="box-foot">
         <div class="progress" id="progress">
           <div class="track"><div class="fill" id="fill"><span class="sheen" aria-hidden="true"></span></div></div>
-          <div class="knob" id="knob" role="slider" aria-label="Position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="-1"></div>
+          <div class="knob" id="knob" role="slider" aria-label="Position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></div>
         </div>
         <div class="times" id="times"><span id="left"></span><span class="saved" id="saved"></span></div>
       </div>
@@ -142,7 +148,7 @@ try {
         <button type="button" class="ib tb" data-expand="scratch" aria-label="Expand scratchpad" data-tip="Expand scratchpad"><span data-i="expand"></span></button>
       </div>
       <div class="box-body pads" id="pads"></div>
-      <div class="box-foot box-foot-row"><span>Scratchpad</span><span class="num" id="count">0 words</span></div>
+      <div class="box-foot box-foot-row"><span>Scratchpad</span><button type="button" class="ver" id="verBtn" aria-haspopup="dialog" aria-expanded="false"></button><span class="num" id="count">0 words</span></div>
     </section>
   </main>
 </div>
@@ -152,7 +158,16 @@ try {
   <span class="side-words"><span class="side-label" id="sidetabLabel">Scratchpad</span><span class="side-left" id="sideLeft"></span></span>
 </button>
 
+<div class="pop pop-about" id="aboutPop" role="dialog" aria-labelledby="aboutTitle" hidden>
+  <div class="pop-card">
+    <h2 id="aboutTitle"></h2>
+    <p id="aboutBuild"></p>
+    <p>Voice: <a href="https://huggingface.co/gradium/phonon-31m-en" target="_blank" rel="noopener">Phonon 31M by Gradium</a>, run in your browser by <a href="https://github.com/blixt/phonon" target="_blank" rel="noopener">blixt/phonon</a>. Nothing leaves your device.</p>
+  </div>
+</div>
+
 <div class="tip" id="tip" role="tooltip" hidden></div>
+<div class="sr" id="live" role="status"></div>
 
 <script type="module" src="js/main.js"></script>
 </body>
