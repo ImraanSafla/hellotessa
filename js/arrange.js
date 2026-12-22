@@ -1,14 +1,14 @@
 // Moving things: drag a box by its grip onto a snap zone, drag the toolbar by its grip into a dashed slot,
 // click a box's grip to swap the two boxes, and expand a box so the other one tucks away as a floating side tab. Desktop only (the phone is fixed).
 import { settings, setSettings } from "./settings.js";
-import { applyLayout, isPhone, canSideBySide, getExpanded, setExpanded } from "./layout.js";
-import { icon } from "./icons-dom.js";
+import { isPhone, canSideBySide, getExpanded, setExpanded } from "./layout.js";
+import { moveLayout, reduceMotion, swapIcon } from "./motion.js";
 import { clock } from "./text.js";
 
 export function createArrange({ player, onChange }) {
   const $ = id => document.getElementById(id);
-  const app = $("app");
-  const reduce = () => document.documentElement.classList.contains("rm") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // change the settings, lay everything out again (onChange), and ease from the old places to the new ones
+  const rearrange = (fn, how) => moveLayout(() => { fn?.(); onChange?.(); }, how);
 
   // ---------- shared drag machinery ----------
   // slots: [{ id, rect }] in page coordinates. Returns the slot under the pointer (or null) as it moves.
@@ -24,7 +24,7 @@ export function createArrange({ player, onChange }) {
       return d;
     });
     ghost.classList.add("lifted");
-    if (!reduce()) ghost.classList.add("t-lift");
+    if (!reduceMotion()) ghost.classList.add("t-lift");
     const wrapG = document.createElement("div");
     wrapG.className = "lifted-wrap"; wrapG.append(ghost);
     document.body.append(layer, wrapG);
@@ -40,9 +40,10 @@ export function createArrange({ player, onChange }) {
       document.removeEventListener("pointermove", place);
       document.removeEventListener("pointerup", up);
       document.removeEventListener("keydown", esc, true);
+      const at = wrapG.getBoundingClientRect(); // where it was let go, so it can glide home from there
       layer.remove(); wrapG.remove();
       document.body.classList.remove("dragging", bodyClass);
-      if (drop && over !== null) onDrop(slots[over].id);
+      onDrop(drop && over !== null ? slots[over].id : null, at);
     };
     const up = () => end(true);
     const esc = ev => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); end(false); } };
@@ -97,12 +98,14 @@ export function createArrange({ player, onChange }) {
       const r = box.getBoundingClientRect();
       const ghost = box.cloneNode(true);
       ghost.removeAttribute("id"); ghost.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+      const typed = box.querySelectorAll("textarea"); // a copy forgets what was typed
+      ghost.querySelectorAll("textarea").forEach((t, i) => { t.value = typed[i].value; });
       ghost.style.width = `${Math.min(400, r.width)}px`; ghost.style.height = `${Math.min(258, r.height)}px`;
       const scale = Math.min(400, r.width) / r.width;
       const grab = { x: (down.clientX - r.left) * scale, y: Math.min(40, down.clientY - r.top) };
       dragSession(ev, {
         slots, ghost, grab, bodyClass: "dragging-boxes",
-        onDrop: id => { setSettings({ layout: id }); applyLayout(); onChange?.(); },
+        onDrop: (id, at) => rearrange(() => { if (id) setSettings({ layout: id }); }, { from: { [which]: at }, lead: which }),
       });
     });
   }
@@ -133,7 +136,7 @@ export function createArrange({ player, onChange }) {
     const grab = { x: down.clientX - r.left, y: down.clientY - r.top };
     dragSession(ev, {
       slots, ghost, grab, bodyClass: "dragging-bar",
-      onDrop: id => { setSettings({ toolbar: id }); applyLayout(); onChange?.(); },
+      onDrop: (id, at) => rearrange(() => { if (id) setSettings({ toolbar: id }); }, { from: { barWrap: at } }),
     });
   });
   // the toolbar only moves by dragging. For anyone on a keyboard, the arrow keys move it while the grip has focus.
@@ -145,7 +148,7 @@ export function createArrange({ player, onChange }) {
     const noMiddle = getExpanded() || (settings.layout.endsWith("left") && canSideBySide());
     const places = noMiddle ? ORDER.filter(x => x !== "middle") : ORDER;
     const next = places[(Math.max(0, places.indexOf(settings.toolbar)) + step + places.length) % places.length];
-    setSettings({ toolbar: next }); applyLayout(); onChange?.();
+    rearrange(() => setSettings({ toolbar: next }));
     grip.focus();
   });
 
@@ -154,8 +157,7 @@ export function createArrange({ player, onChange }) {
   document.querySelectorAll("[data-swap]").forEach(b => b.addEventListener("click", e => {
     if (isPhone() || Date.now() - lastDrag < 250) return; // letting go of a drag isn't a click
     if (getExpanded()) { expand(getExpanded() === "p" ? "s" : "p"); return; } // one box showing: show the other
-    setSettings({ layout: SWAP[settings.layout] });
-    applyLayout(); onChange?.();
+    rearrange(() => setSettings({ layout: SWAP[settings.layout] }), { lead: b.dataset.swap });
     if (e.detail === 0) b.focus({ preventScroll: true }); // keyboard only, so a mouse click leaves no focus ring
   }));
 
@@ -168,7 +170,7 @@ export function createArrange({ player, onChange }) {
       const big = x === key;
       b.setAttribute("aria-label", `${big ? "Shrink" : "Expand"} ${name}`);
       b.dataset.tip = `${big ? "Shrink" : "Expand"} ${name}`;
-      b.replaceChildren(icon(big ? "shrink" : "expand"));
+      swapIcon(b, big ? "shrink" : "expand");
       $(which).classList.toggle("big", big);
     }
     sidetab.hidden = !x || isPhone();
@@ -187,9 +189,7 @@ export function createArrange({ player, onChange }) {
     $("sideLeft").textContent = st.doc.words ? `${clock(st.left)} left` : "";
   }
   function expand(which) { // "p", "s" or null
-    setExpanded(which);
-    drawExpand();
-    onChange?.();
+    rearrange(() => { setExpanded(which); drawExpand(); });
   }
   document.querySelectorAll("[data-expand]").forEach(b => b.addEventListener("click", () => {
     const key = b.dataset.expand === "playback" ? "p" : "s";

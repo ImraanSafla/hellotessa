@@ -1,8 +1,11 @@
 // One pop-up open at a time. Opens with the spring (CSS), closes with a short fade.
 // Esc, a tap outside, or the same button again closes it; focus goes back to the button.
+import { reduceMotion } from "./motion.js";
+
 let current = null;
 
 export function isOpen(pop) { return current?.pop === pop; }
+export const openNow = () => current?.pop || null;
 
 export function openPop(pop, button, { onClose } = {}) {
   if (current) closePop({ focus: false });
@@ -23,8 +26,7 @@ export function closePop({ focus = true } = {}) {
   button.setAttribute("aria-expanded", "false");
   button.classList.remove("on");
   if (focus) button.focus({ preventScroll: true });
-  const reduce = document.documentElement.classList.contains("rm") || matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce) { pop.hidden = true; } else {
+  if (reduceMotion()) { pop.hidden = true; } else {
     pop.classList.add("closing");
     setTimeout(() => { if (current?.pop !== pop) { pop.hidden = true; pop.classList.remove("closing"); } }, 180);
   }

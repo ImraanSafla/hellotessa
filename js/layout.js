@@ -10,7 +10,7 @@ export const canSideBySide = () => !narrowQuery.matches;
 // expand: one box fills the space ("p" or "s"); the other tucks away as a side tab
 let expanded = null;
 export const getExpanded = () => expanded;
-export function setExpanded(which) { expanded = which; applyLayout(); }
+export function setExpanded(which) { expanded = which; }
 
 // which way text travels from the scratchpad to playback, for the send button's arrow
 export function sendDirection() {
@@ -57,6 +57,7 @@ export function applyLayout() {
   // keep reading order sensible for screen readers and Tab: toolbar where it shows
   const order = { top: ["barWrap", a, b], middle: [a, "barWrap", b], bottom: [a, b, "barWrap"], left: ["barWrap", a, b] }[(side || expanded) && tb === "middle" ? "bottom" : tb]
     .map(x => document.getElementById(x === "p" ? "playback" : x === "s" ? "scratch" : x));
+  if ([...work.children].every((el, i) => el === order[i])) return; // already in order: leave focus, scroll and undo alone
   const scrolled = [...work.querySelectorAll(".read, .pad")].map(el => [el, el.scrollTop]);
   work.append(...order);
   scrolled.forEach(([el, top]) => { if (el.scrollTop !== top) el.scrollTop = top; });

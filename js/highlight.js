@@ -1,6 +1,7 @@
 // Draws the text being read: sentence tint, the spoken-word pill, the progress bar, time left and saved.
 // Tapping a sentence jumps there; the box follows the reading unless you've just scrolled it yourself.
 import { clock } from "./text.js";
+import { reduceMotion } from "./motion.js";
 
 export function createReader(player, els) {
   const { read, empty, fill, knob, progress, left, saved } = els;
@@ -50,7 +51,7 @@ export function createReader(player, els) {
     if (r.top >= box.top + margin && r.bottom <= box.bottom - margin) return;
     const to = read.scrollTop + (r.top - box.top) - box.height / 3;
     autoScrolling = true;
-    read.scrollTo({ top: Math.max(0, to), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("rm") ? "auto" : "smooth" });
+    read.scrollTo({ top: Math.max(0, to), behavior: reduceMotion() ? "auto" : "smooth" });
     clearTimeout(follow.t); follow.t = setTimeout(() => { autoScrolling = false; }, 700);
   }
   let autoScrolling = false;

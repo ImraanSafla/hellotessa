@@ -88,6 +88,7 @@ export function speak(s, from, opts, cb) {
     cancelAnimationFrame(timer);
     if (stopped) return;
     stopped = true; live = null;
+    if (!started) { cb.onError?.(new Error("The device voice ended without starting.")); return; } // never race through the text in silence
     cb.onDone({ seconds: started ? (performance.now() - started) / 1000 : 0 });
   };
   u.onerror = e => {

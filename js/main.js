@@ -3,7 +3,9 @@ import { icon } from "./icons-dom.js";
 import { oceanMarble, pauseOceanTurbulence } from "./ocean-marble.js";
 import { settings, setSettings } from "./settings.js";
 import { applyLayout, phoneQuery, isPhone, sendDirection, getExpanded } from "./layout.js";
-import { togglePop, closePop, isOpen } from "./popups.js";
+import { togglePop, closePop, isOpen, openNow } from "./popups.js";
+import { reduceMotion, moveLayout, settle, swapIcon, crossFade } from "./motion.js";
+import { createAmbient } from "./ambient.js";
 import { createPlayer } from "./player.js";
 import { createReader, fmtSpeed } from "./highlight.js";
 import { createSpeed } from "./speed.js";
@@ -20,7 +22,8 @@ const params = new URLSearchParams(location.search);
 if (params.get("motion") === "reduce") root.classList.add("rm");
 if (params.get("transparency") === "reduce") root.classList.add("rt");
 const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
-export const reduceMotion = () => root.classList.contains("rm") || motionQuery.matches;
+
+let ambient = null; // the living background, started at the end
 
 // ---------- icons ----------
 
@@ -53,11 +56,11 @@ function applyTheme() {
   const btn = $("themeBtn");
   btn.setAttribute("aria-label", `Switch to ${next}`);
   btn.dataset.tip = `Switch to ${next}`;
-  btn.replaceChildren(icon(t === "dark" ? "sun" : "moon"));
+  swapIcon(btn, t === "dark" ? "sun" : "moon", { ms: 300 });
   drawMark();
 }
-function toggleTheme() { setSettings({ theme: currentTheme() === "dark" ? "light" : "dark" }); applyTheme(); }
-systemDark.addEventListener("change", () => { if (settings.theme === "system") applyTheme(); });
+function toggleTheme() { setSettings({ theme: currentTheme() === "dark" ? "light" : "dark" }); crossFade(applyTheme); }
+systemDark.addEventListener("change", () => { if (settings.theme === "system") crossFade(applyTheme); });
 motionQuery.addEventListener("change", () => pauseOceanTurbulence(reduceMotion()));
 
 // ---------- layout pop-up ----------
@@ -82,7 +85,7 @@ function drawThumbs() {
     inner.style.flexDirection = dir;
     inner.innerHTML = [...order].map(c => `<i class="${c}"></i>`).join("");
     b.append(inner);
-    b.addEventListener("click", () => { setSettings({ layout: id }); relayout(); drawThumbs(); closePop(); });
+    b.addEventListener("click", () => { moveLayout(() => { setSettings({ layout: id }); relayout(); }); drawThumbs(); closePop(); });
     return b;
   }));
 }
@@ -91,7 +94,7 @@ function relayout() {
   applyLayout();
   $("barWrap").dataset.pos = isPhone() ? "bottom" : settings.toolbar;
   drawSend();
-  placeGlow();
+  ambient?.place();
 }
 // the send arrow points the way the text travels: straight up or down when stacked, the turning arrow side by side
 const SEND_ICONS = { up: "up", down: "down", left: "send", right: "sendRight" };
@@ -100,8 +103,8 @@ function drawSend() {
   const dir = sendDirection();
   if (dir === sendShown) return;
   sendShown = dir;
-  $("sendBtn").replaceChildren(icon(SEND_ICONS[dir]));
-  $("upBtn").replaceChildren(icon(SEND_ICONS[dir]));
+  swapIcon($("sendBtn"), SEND_ICONS[dir]);
+  swapIcon($("upBtn"), SEND_ICONS[dir]);
 }
 
 // ---------- scratchpad ----------
@@ -133,7 +136,7 @@ player.on(st => {
   shownPlaying = st.playing;
   const b = $("playBtn"), label = st.playing ? "Pause" : "Play";
   b.setAttribute("aria-label", label); b.dataset.tip = label;
-  b.replaceChildren(icon(st.playing ? "pause" : "play"));
+  swapIcon(b, st.playing ? "pause" : "play");
 });
 
 // ---------- the natural voice: downloads on first use (the device voice reads meanwhile), then from the cache ----------
@@ -170,6 +173,7 @@ function startNatural({ quiet = false } = {}) {
 }
 player.on((st, why) => {
   if (why === "play" && naturalStatus.state === "idle") startNatural();
+  if (why === "error") toast("The voice didn't start. Press play to try again.", 3200);
   if (why === "fallback") toast("The natural voice couldn't load, so Tessa is using this device's voice.", 4200);
 });
 if (params.get("voice") === "device") naturalStatus.state = "off"; // test switch: built-in voice only
@@ -276,9 +280,9 @@ function drawVoice() {
   const v = settings.voice, face = v.toLowerCase();
   $("voiceBtn").setAttribute("aria-label", `Voice: ${v}`);
   $("voiceBtn").dataset.tip = `Voice: ${v}`;
-  $("voiceBtn").replaceChildren(icon(face));
+  swapIcon($("voiceBtn"), face);
   $("headVoiceBtn").setAttribute("aria-label", `Voice: ${v}`);
-  $("headVoiceBtn").replaceChildren(icon(face));
+  swapIcon($("headVoiceBtn"), face);
   document.querySelectorAll("[data-voice]").forEach(b => {
     const on = b.dataset.voice === v;
     b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on));
@@ -303,14 +307,8 @@ function toggleSpeedPop() {
   togglePop($("speedPop"), $("speedBtn"));
 }
 
-// ---------- living background: sits behind what you're busy with (eases there in the motion stage) ----------
-function placeGlow() {
-  const r = $("playback").getBoundingClientRect();
-  const g = document.querySelector(".glow");
-  g.style.setProperty("--gx", `${Math.round(r.left + r.width / 2)}px`);
-  g.style.setProperty("--gy", `${Math.round(r.top + r.height * .6)}px`);
-}
-addEventListener("resize", () => { drawSend(); placeGlow(); });
+// ---------- living background: drifts to whatever you're busy with (js/ambient.js) ----------
+addEventListener("resize", () => { settle(); drawSend(); ambient?.place({ now: true }); });
 
 // ---------- tooltip: name and shortcut, for mouse and keyboard ----------
 const tip = $("tip");
@@ -377,6 +375,8 @@ player.load(""); // draws the empty state and the times
 if (params.has("demo")) demo(); else scratch.add({ focus: false });
 const arrange = createArrange({ player, onChange: relayout });
 relayout();
+ambient = createAmbient({ isPlaying: () => player.state.playing, openPop: openNow });
+ambient.place({ now: true });
 $("themeBtn").addEventListener("click", toggleTheme);
 $("layoutBtn").addEventListener("click", toggleLayoutPop);
 $("playBtn").addEventListener("click", play);
@@ -390,7 +390,7 @@ $("binScratch").addEventListener("click", () => scratch.clearActive());
 $("sendBtn").addEventListener("click", () => scratch.send());
 $("upBtn").addEventListener("click", () => scratch.send());
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closePop()));
-phoneQuery.addEventListener("change", () => { closePop({ focus: false }); placeVoicePop(); drawMark(); if (isOpen($("layoutPop"))) drawThumbs(); relayout(); arrange.drawExpand(); });
+phoneQuery.addEventListener("change", () => { settle(); closePop({ focus: false }); placeVoicePop(); drawMark(); if (isOpen($("layoutPop"))) drawThumbs(); relayout(); arrange.drawExpand(); });
 
 // for testing in the browser (not used by the app)
-window.__tessa = { player, speed, loadAndPlay, naturalStatus, scratch, cleanText, arrange };
+window.__tessa = { player, speed, loadAndPlay, naturalStatus, scratch, cleanText, arrange, ambient };
