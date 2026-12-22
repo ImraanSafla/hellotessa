@@ -26,15 +26,12 @@ try {
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/phone.css">
 <style>
-.edge-pick { display: flex; gap: 2px; margin: -9px auto; }
-.edge-pick a { width: 44px; height: 34px; display: grid; place-items: center; border-radius: 8px; font: 600 14px var(--t-font); color: inherit; text-decoration: none; opacity: .6; }
-.edge-pick a[aria-current] { opacity: 1; background: rgba(127,127,140,.25); }
 @media (max-width: 767px) {
   html { --edge: #f2f2f0; --home: 0px; --tail: 0px; background: var(--edge); scrollbar-width: none; }
   html::-webkit-scrollbar { display: none; }
   html[data-theme="dark"] { --edge: #0e0e10; }
-  html[data-edge="b"] { --tail: 160px; }
   html[data-edge="c"] { --home: 120px; --tail: 160px; }
+  html.short { --tail: 0px !important; }
   body { position: relative; isolation: isolate; background: var(--edge); min-height: 0; padding-top: var(--home); height: calc(var(--home) + 100dvh + var(--tail)); overflow-x: clip; }
   .edge-sheet { position: absolute; inset: 0; z-index: -1; overflow: clip; background: var(--t-bg); pointer-events: none; }
   .edge-sheet .glow { position: absolute; inset: auto; left: 0; right: 0; top: var(--home); height: 100dvh; overflow: visible; z-index: auto; }
@@ -44,26 +41,35 @@ try {
 </style>
 <script>
 (function () {
-  var root = document.documentElement, v = new URLSearchParams(location.search).get("v");
-  root.dataset.edge = v = ["a", "b", "c"].indexOf(v) < 0 ? "c" : v;
-  var phone = matchMedia("(max-width: 767px)"), touching = false;
+  var root = document.documentElement, phone = matchMedia("(max-width: 767px)"), vv = window.visualViewport, HOME = 120, closing = [];
+  root.dataset.edge = "c";
   try { history.scrollRestoration = "manual"; } catch (e) { /* old browser */ }
-  // versions b and c are taller than the screen, so the page is held still at this point
+  var typing = function () { return root.classList.contains("kb"); };
+  // the page is taller than the screen, so it is held still at this point
   window.edgeHold = function () {
-    if (!phone.matches || touching || root.classList.contains("kb")) return;
-    var home = v === "c" ? 120 : 0;
-    if (Math.abs(scrollY - home) > 0.5) scrollTo(0, home);
+    if (phone.matches && !typing() && Math.abs(scrollY - HOME) > 0.5) scrollTo(0, HOME);
   };
   addEventListener("scroll", window.edgeHold, { passive: true });
-  ["load", "pageshow", "resize"].forEach(function (e) { addEventListener(e, window.edgeHold); });
-  // iPhone pushes the page up to make room for the keyboard: when typing ends, put it back, and again as the keyboard slides away
-  var typing = false;
+  ["load", "pageshow", "resize", "touchend", "touchcancel", "focusout"].forEach(function (e) { addEventListener(e, window.edgeHold, { passive: true }); });
+  setInterval(window.edgeHold, 300); // a safety net: iPhone doesn't always say when it has moved the page
+  // iPhone pushes the page up for the keyboard. While typing, the spare background at the bottom goes away ("short"),
+  // so there is nothing to be left stuck on; it comes back once the keyboard has gone and the page is in place.
+  var was = false;
   new MutationObserver(function () {
-    var now = root.classList.contains("kb");
-    if (typing && !now) { touching = false; [0, 100, 300, 600].forEach(function (ms) { setTimeout(window.edgeHold, ms); }); window.edgeHold(); }
-    typing = now;
+    var now = typing();
+    if (now === was) return;
+    was = now; closing.forEach(clearTimeout); closing = [];
+    if (now) { root.classList.add("short"); return; }
+    window.edgeHold();
+    closing = [100, 300, 500].map(function (ms) { return setTimeout(window.edgeHold, ms); });
+    closing.push(setTimeout(function () { // a nudge too small to see makes Safari redraw the page where it really is
+      if (phone.matches) { scrollTo(0, HOME - 1); scrollTo(0, HOME); }
+      root.classList.remove("short"); window.edgeHold();
+    }, 700));
   }).observe(root, { attributes: true, attributeFilter: ["class"] });
-  if (window.visualViewport) visualViewport.addEventListener("resize", function () { setTimeout(window.edgeHold, 80); });
+  if (vv) vv.addEventListener("resize", function () { setTimeout(window.edgeHold, 80); });
+  // for the test only: where the page is, to read off a screenshot
+  setInterval(function () { var n = document.getElementById("edgeNote"); if (n) n.textContent = "C3 · " + Math.round(scrollY) + " · " + (vv ? Math.round(vv.offsetTop) : 0); }, 250);
   function canScroll(el) {
     for (; el && el !== document.body && el.nodeType === 1; el = el.parentElement) {
       var c = getComputedStyle(el);
@@ -72,8 +78,6 @@ try {
     }
     return false;
   }
-  addEventListener("touchstart", function () { touching = true; }, { passive: true });
-  ["touchend", "touchcancel"].forEach(function (e) { addEventListener(e, function (ev) { touching = ev.touches.length > 0; window.edgeHold(); }, { passive: true }); });
   addEventListener("touchmove", function (e) { if (phone.matches && e.touches.length === 1 && e.cancelable && !canScroll(e.target)) e.preventDefault(); }, { passive: false });
 })();
 </script>
@@ -203,7 +207,7 @@ try {
         <button type="button" class="ib tb" data-expand="scratch" aria-label="Expand scratchpad" data-tip="Expand scratchpad"><span data-i="expand"></span></button>
       </div>
       <div class="box-body pads" id="pads"></div>
-      <div class="box-foot box-foot-row"><button type="button" class="ver" id="verBtn" aria-haspopup="dialog" aria-expanded="false"></button><nav class="edge-pick" aria-label="Test version"><a href="edge/?v=a" data-v="a">A</a><a href="edge/?v=b" data-v="b">B</a><a href="edge/?v=c" data-v="c">C2</a></nav><span class="num" id="count">0 words</span></div>
+      <div class="box-foot box-foot-row"><button type="button" class="ver" id="verBtn" aria-haspopup="dialog" aria-expanded="false"></button><span id="edgeNote" class="num">C3</span><span class="num" id="count">0 words</span></div>
     </section>
   </main>
 </div>
@@ -224,7 +228,7 @@ try {
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <div class="sr" id="live" role="status"></div>
 
-<script>document.querySelector('.edge-pick [data-v="' + document.documentElement.dataset.edge + '"]').setAttribute("aria-current", "page"); edgeHold();</script>
+<script>edgeHold();</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
