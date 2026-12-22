@@ -9,13 +9,35 @@ import { sayable } from "./text.js";
 
 const FILES = new URL("../voice/files/", import.meta.url);
 const OURS = [
-  ["phonon-31m-en.int8.bin", "phonon-31m-en.int8.bin"],
+  ["phonon-31m-en.int8.bin", ["1", "2", "3", "4"].map(n => `phonon-31m-en.int8.${n}.bin`)], // in four parts, joined below
   ["tokenizer.5.0.0.json", "tokenizer.5.0.0.json"],
   ["voices.jsonl", "voices.jsonl"],
   ["6PWnV0Nq4wu7RVBT.safetensors", "voices/6PWnV0Nq4wu7RVBT.safetensors"], // Maeve
   ["_6Aslh2DxfmnRLmP.safetensors", "voices/_6Aslh2DxfmnRLmP.safetensors"], // Russell
 ];
 const FAST_PACE = 1.3, FAST_FROM = 1.5, RATE = 24000;
+
+const WEIGHTS_SIZE = 43690044; // bytes, all four parts together
+
+// The big voice file is stored in parts (a single 42 MB file is too big to upload reliably). The engine sees one download.
+async function joined(paths, init) {
+  const get = async p => { const r = await fetch(new URL(p, FILES), init); if (!r.ok) throw new Error(`Voice file ${p}: ${r.status}`); return r.body.getReader(); };
+  let i = 0, size = 0, reader = await get(paths[0]); // a missing first part fails here, so the fall-back can step in
+  const body = new ReadableStream({
+    async pull(out) {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (!done) { size += value.length; out.enqueue(value); return; }
+        if (++i < paths.length) { reader = await get(paths[i]); continue; }
+        if (size !== WEIGHTS_SIZE) throw new Error("The voice file arrived incomplete.");
+        out.close();
+        return;
+      }
+    },
+    cancel() { return reader.cancel(); },
+  });
+  return new Response(body, { headers: { "content-length": String(WEIGHTS_SIZE) } });
+}
 
 // The engine asks Hugging Face for its files; answer from our own copies, and fall back if ours fail.
 let redirected = false;
@@ -28,6 +50,7 @@ function redirect() {
     const hit = url.includes("huggingface.co") && OURS.find(([name]) => url.endsWith(name));
     if (!hit) return realFetch(input, init);
     try {
+      if (Array.isArray(hit[1])) return await joined(hit[1], init);
       const r = await realFetch(new URL(hit[1], FILES), init);
       if (r.ok) return r;
     } catch { /* fall through */ }
