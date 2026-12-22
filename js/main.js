@@ -173,8 +173,8 @@ function drawVoices(state = voicesState, pct = voicesPct) {
   if (!state) { showRing(null); return; }
   b.classList.toggle("loading", loading);
   b.style.setProperty("--got", loading ? `${got}%` : "0%");
-  $("getVoicesText").textContent = loading ? `${phone ? "Voices" : "Getting the voices"} ${got}%` : phone ? "Get voices" : "Download the voices";
-  b.setAttribute("aria-label", loading ? `Getting the voices, ${got}%` : phone ? "Get voices: download Maeve and Russell, 44 MB" : "Download the voices, Maeve and Russell, 44 MB");
+  $("getVoicesText").textContent = loading ? `${phone ? "Voices" : "Getting the voices"} ${got}%` : "Get voices";
+  b.setAttribute("aria-label", loading ? `Getting the voices, ${got}%` : "Get voices: download Maeve and Russell, 44 MB");
   b.setAttribute("aria-disabled", String(loading));
   loading ? b.removeAttribute("data-tip") : (b.dataset.tip = "Maeve and Russell, 44 MB, once. Until then you'll hear this device's own voice");
   showRing(loading ? pct : null);
@@ -299,7 +299,7 @@ document.querySelectorAll("[data-clean]").forEach(b => b.addEventListener("click
 }));
 // Auto clean: the switch for the whole tool. On, it tidies everything that goes into playback; off, text is left alone.
 $("autoClean").addEventListener("click", () => {
-  const c = settings.clean, none = !(c.emojis || c.links || c.numbers);
+  const c = settings.clean, none = !(c.emojis || c.links || c.numbers || c.brackets);
   if (c.auto) setClean({ auto: false });
   else setClean({ auto: true, ...(none ? { emojis: true, links: true } : {}) }); // on with nothing picked: start from the usual two
 });

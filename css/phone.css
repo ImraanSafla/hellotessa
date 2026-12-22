@@ -74,7 +74,6 @@
 @media (max-width: 767px) {
   .anchor-voice { display: contents; } /* on the phone the voice button lives in the header */
   .clean-grid { grid-template-columns: repeat(4, var(--t-size-square)); justify-content: space-between; column-gap: 0; row-gap: 12px; }
-  .clean-grid .spacer { display: block; }
   /* a small name under each icon */
   .tog { position: relative; margin-bottom: 20px; }
   .tog-name { position: absolute; top: calc(100% + 6px); left: 50%; translate: -50% 0; white-space: nowrap; color: var(--t-muted); font: 500 12px/1.2 var(--t-font); }
@@ -114,4 +113,3 @@ button, .tab { touch-action: manipulation; } /* no zoom on a quick double tap */
   .tb:hover { background-image: none !important; }
   .tb:hover svg, .tb:hover svg * { translate: none !important; rotate: none !important; scale: none !important; animation: none !important; }
 }
-@media (max-width: 379px) { .getv-down { display: none; } } /* the smallest phones: the words are enough */

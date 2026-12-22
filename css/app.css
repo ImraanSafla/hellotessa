@@ -295,14 +295,13 @@ html.rm *, html.rm *::before, html.rm *::after { animation: none !important; tra
   transition: opacity .4s ease;
 }
 .vnote.going { opacity: 0; }
-/* the voices aren't on this device yet: a warning and a download button, which turns into the progress bar in the same place */
+/* the voices aren't on this device yet: a download button, which turns into the progress bar in the same place */
 .getv {
   position: relative; isolation: isolate; flex: none; display: flex; align-items: center; gap: 7px;
   height: 34px; margin-left: 6px; padding: 0 12px 0 10px; border: 0; border-radius: 999px; white-space: nowrap;
   background-color: var(--t-button); color: var(--t-ink); font: 600 14px var(--t-font); font-variant-numeric: tabular-nums;
 }
 .getv svg { width: 18px; height: 18px; }
-.getv-warn { color: var(--t-warn); }
 .getv-fill { position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--t-accent) 26%, transparent); border-radius: inherit; clip-path: inset(0 calc(100% - var(--got, 0%)) 0 0); transition: clip-path .3s ease; }
 .getv.loading { padding: 0 14px; cursor: default; }
 .getv.loading > [data-i] { display: none; }
@@ -328,8 +327,7 @@ html.rm *, html.rm *::before, html.rm *::after { animation: none !important; tra
 }
 
 /* ---------- Clean pop-up: three icon toggles, then Auto clean ---------- */
-.clean-grid { display: grid; grid-template-columns: repeat(3, var(--t-size-square)); gap: var(--t-size-square-gap); }
-.clean-grid .spacer { display: none; }
+.clean-grid { display: grid; grid-template-columns: repeat(4, var(--t-size-square)); gap: var(--t-size-square-gap); }
 .tog { background: var(--t-toggle-off); color: var(--t-toggle-off-ink); border: var(--t-toggle-off-border); }
 .tog svg { width: 24px; height: 24px; }
 .tog.on { background: var(--t-on); color: var(--t-on-ink); border-color: transparent; }
@@ -365,6 +363,9 @@ html.rm *, html.rm *::before, html.rm *::after { animation: none !important; tra
 .tb:hover .i-moon { rotate: none; scale: 1.1; }
 .tb:hover .i-rays { rotate: none; scale: 1.12; }
 .tb:hover .i-slash { rotate: none; }
+.i-b1, .i-b2 { transition: translate .28s var(--t-spring); }
+.tb:hover .i-b1 { translate: -1px 0; }
+.tb:hover .i-b2 { translate: 1px 0; }
 [data-clean="numbers"] svg { transition: scale .28s var(--t-spring); }
 [data-clean="numbers"]:hover svg { scale: 1.12; }
 

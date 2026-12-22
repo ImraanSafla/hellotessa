@@ -7,7 +7,7 @@ export const DEFAULTS = Object.freeze({
   speed: 1.5,
   voice: "Maeve",               // Maeve or Russell
   theme: "system",              // system, light, dark
-  clean: { auto: true, emojis: true, links: true, numbers: false }, // auto: the switch for the whole Clean tool
+  clean: { auto: true, emojis: true, links: true, numbers: false, brackets: false }, // auto: the switch for the whole Clean tool
   naturalVoice: false,          // whether the Phonon download has completed
 });
 
@@ -19,8 +19,8 @@ function clean(raw) {
   const r = raw && typeof raw === "object" ? raw : {};
   const c = r.clean && typeof r.clean === "object" ? r.clean : {};
   const bool = (v, d) => (typeof v === "boolean" ? v : d);
-  const picks = { emojis: bool(c.emojis, DEFAULTS.clean.emojis), links: bool(c.links, DEFAULTS.clean.links), numbers: bool(c.numbers, DEFAULTS.clean.numbers) };
-  const any = picks.emojis || picks.links || picks.numbers;
+  const picks = { emojis: bool(c.emojis, DEFAULTS.clean.emojis), links: bool(c.links, DEFAULTS.clean.links), numbers: bool(c.numbers, DEFAULTS.clean.numbers), brackets: bool(c.brackets, DEFAULTS.clean.brackets) };
+  const any = picks.emojis || picks.links || picks.numbers || picks.brackets;
   return {
     layout: LAYOUTS.includes(r.layout) ? r.layout : DEFAULTS.layout,
     toolbar: TOOLBARS.includes(r.toolbar) ? r.toolbar : DEFAULTS.toolbar,
