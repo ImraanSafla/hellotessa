@@ -6,7 +6,8 @@ export const DEFAULTS = Object.freeze({
   toolbar: "bottom",            // top, middle, bottom, left (desktop only)
   speed: 1.5,
   voice: "Maeve",               // Maeve or Russell
-  theme: "system",              // system, light, dark
+  theme: "sun",                 // sun: light by day, dark by night. light or dark: picked with the button
+  themeUntil: 0,                // when a picked theme hands back to the sun
   clean: { auto: true, emojis: true, links: true, numbers: false, brackets: false }, // auto: the switch for the whole Clean tool
   naturalVoice: false,          // whether the Phonon download has completed
 });
@@ -26,7 +27,8 @@ function clean(raw) {
     toolbar: TOOLBARS.includes(r.toolbar) ? r.toolbar : DEFAULTS.toolbar,
     speed: Number.isFinite(r.speed) && r.speed >= 0.8 && r.speed <= 3.5 ? Math.round(r.speed * 10) / 10 : DEFAULTS.speed,
     voice: r.voice === "Russell" ? "Russell" : "Maeve",
-    theme: ["system", "light", "dark"].includes(r.theme) ? r.theme : DEFAULTS.theme,
+    theme: ["sun", "light", "dark"].includes(r.theme) ? r.theme : DEFAULTS.theme,
+    themeUntil: Number.isFinite(r.themeUntil) ? r.themeUntil : 0,
     clean: { auto: any && bool(c.auto, DEFAULTS.clean.auto), ...picks }, // nothing picked: the switch goes off by itself
     naturalVoice: bool(r.naturalVoice, DEFAULTS.naturalVoice),
   };

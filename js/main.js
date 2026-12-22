@@ -50,7 +50,8 @@ function toast(text, ms = 1400) {
 
 // ---------- theme ----------
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
-const currentTheme = () => (settings.theme === "system" ? (systemDark.matches ? "dark" : "light") : settings.theme);
+const sun = window.tessaSun; // js/sun.js: light from sunrise, dark from sunset, by the device's time zone
+const currentTheme = () => sun.theme(settings, Date.now());
 function drawMark() {
   $("orb").replaceChildren(oceanMarble(isPhone() ? 28 : 30, { dark: root.dataset.theme === "dark" }));
   pauseOceanTurbulence(reduceMotion());
@@ -66,8 +67,23 @@ function applyTheme() {
   swapIcon(btn, t === "dark" ? "sun" : "moon", { ms: 300 });
   drawMark();
 }
-function toggleTheme() { setSettings({ theme: currentTheme() === "dark" ? "light" : "dark" }); crossFade(applyTheme); }
-systemDark.addEventListener("change", () => { if (settings.theme === "system") crossFade(applyTheme); });
+// the button changes it until the next sunrise or sunset; pressing it back simply hands over to the sun again
+function toggleTheme() {
+  const now = Date.now(), want = currentTheme() === "dark" ? "light" : "dark", sky = sun.look(now);
+  const same = sky && want === (sky.dark ? "dark" : "light");
+  setSettings(same ? { theme: "sun", themeUntil: 0 } : { theme: want, themeUntil: sky ? sky.next : now + 432e5 });
+  crossFade(applyTheme);
+}
+let sunTimer = 0;
+function followSun() {
+  clearTimeout(sunTimer);
+  if (currentTheme() !== root.dataset.theme) crossFade(applyTheme);
+  const now = Date.now(), sky = sun.look(now);
+  sunTimer = setTimeout(followSun, Math.min(sky ? sky.next - now + 500 : 36e5, 36e5)); // a sleeping device can miss it, so it also looks every hour and on return
+}
+systemDark.addEventListener("change", followSun); // only matters for a time zone the list doesn't know
+document.addEventListener("visibilitychange", () => { if (!document.hidden) followSun(); });
+window.addEventListener("pageshow", followSun);
 motionQuery.addEventListener("change", () => pauseOceanTurbulence(reduceMotion()));
 
 // ---------- layout pop-up ----------

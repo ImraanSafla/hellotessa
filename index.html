@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tessa</title>
 <meta name="description" content="Tessa reads your text aloud, with the sentence and word highlighted. Free, and nothing leaves your device.">
+<script src="js/sun.js"></script>
 <script>
 // Set light or dark before the first paint, so the page never flashes the wrong theme.
 try {
-  var s = JSON.parse(localStorage.getItem("tessa.settings.v1") || "{}"), t = s.theme;
-  if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  document.documentElement.dataset.theme = t;
+  var s = JSON.parse(localStorage.getItem("tessa.settings.v1") || "{}") || {};
+  document.documentElement.dataset.theme = tessaSun.theme(s, Date.now());
 } catch (e) { document.documentElement.dataset.theme = "light"; }
 </script>
 <link rel="icon" href="icons/favicon-light.png" type="image/png" sizes="96x96">
