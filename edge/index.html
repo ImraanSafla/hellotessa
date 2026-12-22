@@ -45,7 +45,7 @@ try {
 <script>
 (function () {
   var root = document.documentElement, v = new URLSearchParams(location.search).get("v");
-  root.dataset.edge = v = ["a", "b", "c"].indexOf(v) < 0 ? "a" : v;
+  root.dataset.edge = v = ["a", "b", "c"].indexOf(v) < 0 ? "c" : v;
   var phone = matchMedia("(max-width: 767px)"), touching = false;
   try { history.scrollRestoration = "manual"; } catch (e) { /* old browser */ }
   // versions b and c are taller than the screen, so the page is held still at this point
@@ -56,6 +56,14 @@ try {
   };
   addEventListener("scroll", window.edgeHold, { passive: true });
   ["load", "pageshow", "resize"].forEach(function (e) { addEventListener(e, window.edgeHold); });
+  // iPhone pushes the page up to make room for the keyboard: when typing ends, put it back, and again as the keyboard slides away
+  var typing = false;
+  new MutationObserver(function () {
+    var now = root.classList.contains("kb");
+    if (typing && !now) { touching = false; [0, 100, 300, 600].forEach(function (ms) { setTimeout(window.edgeHold, ms); }); window.edgeHold(); }
+    typing = now;
+  }).observe(root, { attributes: true, attributeFilter: ["class"] });
+  if (window.visualViewport) visualViewport.addEventListener("resize", function () { setTimeout(window.edgeHold, 80); });
   function canScroll(el) {
     for (; el && el !== document.body && el.nodeType === 1; el = el.parentElement) {
       var c = getComputedStyle(el);
@@ -195,7 +203,7 @@ try {
         <button type="button" class="ib tb" data-expand="scratch" aria-label="Expand scratchpad" data-tip="Expand scratchpad"><span data-i="expand"></span></button>
       </div>
       <div class="box-body pads" id="pads"></div>
-      <div class="box-foot box-foot-row"><button type="button" class="ver" id="verBtn" aria-haspopup="dialog" aria-expanded="false"></button><nav class="edge-pick" aria-label="Test version"><a href="edge/?v=a" data-v="a">A</a><a href="edge/?v=b" data-v="b">B</a><a href="edge/?v=c" data-v="c">C</a></nav><span class="num" id="count">0 words</span></div>
+      <div class="box-foot box-foot-row"><button type="button" class="ver" id="verBtn" aria-haspopup="dialog" aria-expanded="false"></button><nav class="edge-pick" aria-label="Test version"><a href="edge/?v=a" data-v="a">A</a><a href="edge/?v=b" data-v="b">B</a><a href="edge/?v=c" data-v="c">C2</a></nav><span class="num" id="count">0 words</span></div>
     </section>
   </main>
 </div>
