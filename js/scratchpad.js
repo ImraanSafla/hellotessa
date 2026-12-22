@@ -31,6 +31,15 @@ export function createScratchpad({ tabsEl, padsEl, countEl, newBtn, onSend, onTi
     return note;
   }
 
+  // which side has tabs out of view, so that edge can fade
+  function edges() {
+    const past = tabsEl.scrollLeft, left = tabsEl.scrollWidth - tabsEl.clientWidth - past;
+    tabsEl.classList.toggle("more-l", past > 6);
+    tabsEl.classList.toggle("more-r", left > 6);
+  }
+  tabsEl.addEventListener("scroll", edges, { passive: true });
+  new ResizeObserver(edges).observe(tabsEl);
+
   function select(note, { focus = false } = {}) {
     active = note;
     notes.forEach(n => { n.ta.hidden = n !== note; });
@@ -38,7 +47,7 @@ export function createScratchpad({ tabsEl, padsEl, countEl, newBtn, onSend, onTi
       [...tabsEl.children].forEach((t, i) => { t.setAttribute("aria-selected", String(notes[i] === note)); t.tabIndex = notes[i] === note ? 0 : -1; });
       tabsEl.children[notes.indexOf(note)]?.scrollIntoView({ block: "nearest", inline: "nearest" });
     } else draw();
-    count();
+    edges(); count();
     if (focus) note.ta.focus({ preventScroll: true });
   }
 

@@ -55,7 +55,7 @@
 
   /* type: San Francisco on Apple devices, Inter elsewhere (load Inter 400/500/600/700) */
   --t-font: -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;
-  --t-type-read: 400 21px/1.65 var(--t-font);        /* playback text, desktop */
+  --t-type-read: 400 17px/1.6 var(--t-font);         /* playback text, desktop: the same as the scratchpad */
   --t-type-read-phone: 400 17px/1.6 var(--t-font);
   --t-type-read-big: 400 28px/1.65 var(--t-font);    /* playback expanded */
   --t-type-scratch: 400 17px/1.6 var(--t-font);      /* scratchpad, desktop (20px expanded, 15px phone) */

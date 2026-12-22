@@ -1,6 +1,6 @@
 // The Tessa logo: the Ocean marble. A faithful port of lofi/gen13_ocean.py (round 3, final colours).
 // Needs ocean-marble.css on the page. Call oceanMarble(size, { dark }) and insert the element it returns.
-// Sizes in the app: 26 desktop header, 24 phone header. 64 and up get bubbles; 40 and up get turbulence.
+// Sizes in the app: 30 desktop header, 28 phone header. 64 and up get bubbles; 40 and up get turbulence.
 // Under Reduce Motion the CSS stops every animation; call pauseOceanTurbulence() too, because the SVG one is not CSS.
 
 const EN = 1.15; // pace: a touch livelier than Ocean

@@ -25,7 +25,7 @@
   .knob { width: 16px; height: 16px; }
   .times { font-size: 12px; }
   .tab { height: 32px; padding: 0 12px; font-size: 13px; }
-  .pad { padding: 14px 16px; font: 400 16px/1.55 var(--t-font); }
+  .pad { padding: 14px 16px; font: var(--t-type-read-phone); }
   .box-foot-row { padding: 9px 16px; font-size: 12px; }
 
   .bar-wrap { justify-self: stretch; }
@@ -65,11 +65,12 @@
 
 @media (max-width: 767px) {
   .vnote { margin-left: 0; font-size: 12px; } /* shorter words here too: see drawVoices() in main.js */
-  .mark { gap: 8px; }
+  .mark { gap: 8px; margin-left: 3px; }
   .getv { margin-left: 0; height: 32px; padding: 0 9px 0 8px; gap: 5px; font-size: 12px; }
   .getv svg { width: 15px; height: 15px; }
   .getv::after { content: ""; position: absolute; inset: -6px 0; } /* a full 44px of touch */
 }
+@media (max-width: 379px) { .top-actions { gap: 6px; } } /* the smallest phones: room for the voices button */
 
 @media (max-width: 767px) {
   .anchor-voice { display: contents; } /* on the phone the voice button lives in the header */
@@ -83,7 +84,7 @@
 @media (max-width: 767px) {
   /* expanded on the phone: the box fills the screen at the phone sizes */
   #playback.big .read { padding: 14px 16px; font: 400 19px/1.6 var(--t-font); }
-  #scratch.big .pad { padding: 14px 16px; font-size: 16px; }
+  #scratch.big .pad { padding: 14px 16px; font-size: 17px; }
 }
 @media (max-width: 767px) { #binScratch { margin-right: 4px; } }
 

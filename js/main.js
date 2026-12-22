@@ -52,7 +52,7 @@ function toast(text, ms = 1400) {
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
 const currentTheme = () => (settings.theme === "system" ? (systemDark.matches ? "dark" : "light") : settings.theme);
 function drawMark() {
-  $("orb").replaceChildren(oceanMarble(isPhone() ? 24 : 26, { dark: root.dataset.theme === "dark" }));
+  $("orb").replaceChildren(oceanMarble(isPhone() ? 28 : 30, { dark: root.dataset.theme === "dark" }));
   pauseOceanTurbulence(reduceMotion());
 }
 function applyTheme() {

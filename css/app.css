@@ -33,7 +33,7 @@ svg { display: block; flex: none; }
 
 /* ---------- header ---------- */
 .top { flex: none; height: 48px; display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 6; }
-.mark { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mark { display: flex; align-items: center; gap: 10px; min-width: 0; margin-left: 4px; } /* a circle needs a small step in to look level with the box below */
 .mark-orb { display: flex; }
 .mark h1 { margin: 0; font: var(--t-type-wordmark); letter-spacing: -.01em; }
 .top-actions { display: flex; flex: none; gap: 12px; }
@@ -75,12 +75,12 @@ svg { display: block; flex: none; }
 .ib svg { width: 20px; height: 20px; }
 
 .box-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
-.read { padding: 22px 28px; font: var(--t-type-read); }
+.read { padding: 20px 28px; font: var(--t-type-read); }
 .read:focus-visible { outline-offset: -4px; border-radius: 6px; }
 .read p { margin: 0 0 .85em; }
 .read p:last-child { margin-bottom: 0; }
 .empty { display: flex; align-items: center; gap: 12px; color: var(--t-muted); }
-.empty svg { width: 22px; height: 22px; }
+.empty svg { width: 20px; height: 20px; }
 
 /* highlight: current sentence pale blue, spoken word a stronger pill */
 .s.now { background: var(--t-sentence); border-radius: 6px; padding: 3px 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
@@ -92,7 +92,7 @@ svg { display: block; flex: none; }
 .fill { position: relative; overflow: hidden; width: 0; height: 100%; border-radius: 6px; background: var(--t-fill); }
 .sheen { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,255,255,0), var(--t-sheen), rgba(255,255,255,0)) no-repeat; background-size: 40% 100%; background-position: -80% 0; }
 /* nothing to read: the progress bar and times fade away, and back when there is */
-#playback { position: relative; }
+:where(#playback) { position: relative; } /* :where, so a box on its way out can still step aside (.leaving) */
 #playback .box-foot { transition: opacity .35s ease, visibility 0s; }
 #playback.is-empty .box-foot { opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s; }
 /* touch screens: the empty playback box is a real place to press and hold, then Paste. Invisible until it's needed */
@@ -310,6 +310,11 @@ html.rm *, html.rm *::before, html.rm *::after { animation: none !important; tra
 .pads { position: relative; overflow: hidden; }
 .tabs { overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
+/* more tabs than fit: they fade out at that edge instead of being cut off */
+.tabs { --l: 0px; --r: 0px; }
+.tabs.more-l { --l: 20px; }
+.tabs.more-r { --r: 20px; }
+.tabs.more-l, .tabs.more-r { -webkit-mask: linear-gradient(90deg, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent); mask: linear-gradient(90deg, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent); }
 .tab { display: flex; align-items: center; gap: 2px; cursor: pointer; user-select: none; -webkit-user-select: none; }
 .tab-x {
   flex: none; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: -8px;
