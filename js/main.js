@@ -2,7 +2,7 @@
 import { icon } from "./icons-dom.js";
 import { oceanMarble, pauseOceanTurbulence } from "./ocean-marble.js";
 import { settings, setSettings } from "./settings.js";
-import { applyLayout, phoneQuery, isPhone } from "./layout.js";
+import { applyLayout, phoneQuery, isPhone, sendDirection, getExpanded } from "./layout.js";
 import { togglePop, closePop, isOpen } from "./popups.js";
 import { createPlayer } from "./player.js";
 import { createReader, fmtSpeed } from "./highlight.js";
@@ -90,7 +90,18 @@ function toggleLayoutPop() { drawThumbs(); togglePop($("layoutPop"), $("layoutBt
 function relayout() {
   applyLayout();
   $("barWrap").dataset.pos = isPhone() ? "bottom" : settings.toolbar;
+  drawSend();
   placeGlow();
+}
+// the send arrow points the way the text travels: straight up or down when stacked, the turning arrow side by side
+const SEND_ICONS = { up: "up", down: "down", left: "send", right: "sendRight" };
+let sendShown = "";
+function drawSend() {
+  const dir = sendDirection();
+  if (dir === sendShown) return;
+  sendShown = dir;
+  $("sendBtn").replaceChildren(icon(SEND_ICONS[dir]));
+  $("upBtn").replaceChildren(icon(SEND_ICONS[dir]));
 }
 
 // ---------- scratchpad ----------
@@ -99,10 +110,12 @@ const scratch = createScratchpad({
   onSend: text => sendToPlayback(text),
   onTip: (el, text) => { el.dataset.tip = text; showTip(el); clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, 2500); },
 });
-// the most recently edited note replaces the playback text and reading starts from the top
+// the most recently edited note replaces the playback text and waits there: reading starts only when you press play
 function sendToPlayback(text) {
   if (!text?.trim()) { scratch.focus(); return; }
-  loadAndPlay(text);
+  closePop({ focus: false });
+  loadText(text);
+  if (getExpanded() === "s") toast("Sent to playback"); // playback is tucked away, so say it worked
 }
 
 // ---------- playback ----------
@@ -180,14 +193,27 @@ async function pasteAndPlay() {
   if (!text.trim()) { toast("Nothing to paste."); return; }
   loadAndPlay(text);
 }
+// The text as it arrived is kept, so Clean can be switched on, off or changed at any time without losing anything.
+let source = "", shown = "";
+const tidy = text => (settings.clean.auto ? cleanText(text, settings.clean) : text.replace(/\r\n?/g, "\n").trim());
+function loadText(text) { source = text; shown = tidy(text); player.load(shown); }
 function loadAndPlay(text) {
   closePop({ focus: false });
-  player.load(cleanText(text, settings.clean));
+  loadText(text);
   player.play();
+}
+// Clean changed: redo the text in the playback box and carry on from about the same place
+function reclean() {
+  const next = tidy(source);
+  if (next === shown) return;
+  const st = player.state;
+  shown = next;
+  player.load(next);
+  if (!player.empty && !st.ended) player.jump(st.sentence, 0, { play: st.playing });
 }
 
 // Bin: clears the playback box (Cmd+Z in the scratchpad is untouched)
-function clearPlayback() { player.load(""); closePop({ focus: false }); }
+function clearPlayback() { loadText(""); closePop({ focus: false }); }
 
 // ---------- Clean pop-up ----------
 function drawClean() {
@@ -195,21 +221,22 @@ function drawClean() {
     const on = !!settings.clean[b.dataset.clean];
     b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
   });
+  $("autoClean").setAttribute("aria-checked", String(settings.clean.auto));
+  $("cleanPop").classList.toggle("clean-off", !settings.clean.auto);
 }
+function setClean(patch) { setSettings({ clean: { ...settings.clean, ...patch } }); drawClean(); reclean(); }
 document.querySelectorAll("[data-clean]").forEach(b => b.addEventListener("click", () => {
-  setSettings({ clean: { ...settings.clean, [b.dataset.clean]: !settings.clean[b.dataset.clean] } });
-  drawClean();
+  // while Auto clean is off, tapping any icon picks it and switches the tool back on
+  if (!settings.clean.auto) setClean({ [b.dataset.clean]: true, auto: true });
+  else setClean({ [b.dataset.clean]: !settings.clean[b.dataset.clean] }); // un-picking the last one switches it off (settings.js)
 }));
-// Auto clean: tidies what's in the playback box now, and carries on from about the same place
+// Auto clean: the switch for the whole tool. On, it tidies everything that goes into playback; off, text is left alone.
 $("autoClean").addEventListener("click", () => {
-  const st = player.state;
-  closePop();
-  if (player.empty) return;
-  const was = st.playing, at = st.sentence;
-  player.load(cleanText(st.doc.text, settings.clean));
-  if (!player.empty) player.jump(at, 0, { play: was });
+  const c = settings.clean, none = !(c.emojis || c.links || c.numbers);
+  if (c.auto) setClean({ auto: false });
+  else setClean({ auto: true, ...(none ? { emojis: true, links: true } : {}) }); // on with nothing picked: start from the usual two
 });
-// on the phone pop-ups point at their button: Clean lives in More, so it points at More
+// on the phone the toolbar's pop-ups are full-width cards that point at their button
 function pointAt(pop, btn) {
   if (!isPhone()) return;
   const bar = $("bar").getBoundingClientRect(), b = btn.getBoundingClientRect();
@@ -217,15 +244,8 @@ function pointAt(pop, btn) {
 }
 function toggleCleanPop() {
   drawClean();
-  const btn = isPhone() ? $("moreBtn") : $("cleanBtn");
-  pointAt($("cleanPop"), btn);
-  togglePop($("cleanPop"), btn);
-}
-function toggleMorePop() {
-  $("moreVoiceName").textContent = settings.voice;
-  $("moreVoice").setAttribute("aria-label", `Voice: ${settings.voice}`);
-  pointAt($("morePop"), $("moreBtn"));
-  togglePop($("morePop"), $("moreBtn"));
+  pointAt($("cleanPop"), $("cleanBtn"));
+  togglePop($("cleanPop"), $("cleanBtn"));
 }
 
 // the browser's own "leave this page?" warning while either box has text
@@ -241,18 +261,40 @@ document.addEventListener("paste", e => {
   loadAndPlay(text);
 });
 
-function swapVoice() {
-  const v = settings.voice === "Maeve" ? "Russell" : "Maeve";
+// ---------- voice: a pop-up with the two characters; V swaps them without opening it ----------
+function setVoice(v) {
+  if (v === settings.voice) return;
   setSettings({ voice: v });
   player.setVoice(v);
   drawVoice();
-  $("moreVoiceName").textContent = v;
-  $("moreVoice").setAttribute("aria-label", `Voice: ${v}`);
-  toast(v);
+}
+function swapVoice() {
+  setVoice(settings.voice === "Maeve" ? "Russell" : "Maeve");
+  if (!isOpen($("voicePop"))) toast(settings.voice);
 }
 function drawVoice() {
-  $("voiceBtn").setAttribute("aria-label", `Voice: ${settings.voice}`);
-  $("voiceBtn").dataset.tip = `Voice: ${settings.voice}`;
+  const v = settings.voice, face = v.toLowerCase();
+  $("voiceBtn").setAttribute("aria-label", `Voice: ${v}`);
+  $("voiceBtn").dataset.tip = `Voice: ${v}`;
+  $("voiceBtn").replaceChildren(icon(face));
+  $("headVoiceBtn").setAttribute("aria-label", `Voice: ${v}`);
+  $("headVoiceBtn").replaceChildren(icon(face));
+  document.querySelectorAll("[data-voice]").forEach(b => {
+    const on = b.dataset.voice === v;
+    b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on));
+  });
+}
+document.querySelectorAll("[data-voice]").forEach(b => b.addEventListener("click", () => setVoice(b.dataset.voice)));
+function toggleVoicePop() {
+  togglePop($("voicePop"), isPhone() ? $("headVoiceBtn") : $("voiceBtn"));
+}
+// one pop-up, two homes: above the toolbar on desktop, under the header button on the phone
+function placeVoicePop() {
+  const pop = $("voicePop"), phone = isPhone();
+  $(phone ? "headVoice" : "barVoice").append(pop);
+  pop.classList.toggle("pop-drop", phone); pop.classList.toggle("pop-bar", !phone);
+  const p = pop.querySelector(".pointer");
+  p.classList.toggle("pointer-up", phone); p.classList.toggle("pointer-bar", !phone);
 }
 
 function toggleSpeedPop() {
@@ -268,7 +310,7 @@ function placeGlow() {
   g.style.setProperty("--gx", `${Math.round(r.left + r.width / 2)}px`);
   g.style.setProperty("--gy", `${Math.round(r.top + r.height * .6)}px`);
 }
-addEventListener("resize", placeGlow);
+addEventListener("resize", () => { drawSend(); placeGlow(); });
 
 // ---------- tooltip: name and shortcut, for mouse and keyboard ----------
 const tip = $("tip");
@@ -320,7 +362,7 @@ document.addEventListener("keydown", e => {
 // ---------- demo text (?demo) so the shell can be compared with the canvas boards ----------
 const DEMO = "Reading with your ears is a skill, and like any skill it gets quicker with practice. At first, a faster voice feels like a crowded street. Then, after a few minutes, your brain settles and the words fall into step.\n\nSharp little sounds are the real test. Think of crisp packets, sixth streets, scripts and scraps. If those stay clear, the rest usually will too.";
 function demo() {
-  player.load(DEMO);
+  loadText(DEMO);
   const first = scratch.add({ name: "Homepage copy", text: "At first, a faster voice feels like a busy street. After a few minutes, your brain settles and the words fall into step.", focus: false });
   scratch.add({ name: "Email", focus: false });
   scratch.select(first);
@@ -330,6 +372,7 @@ function demo() {
 fillIcons();
 applyTheme();
 drawVoice();
+placeVoicePop();
 player.load(""); // draws the empty state and the times
 if (params.has("demo")) demo(); else scratch.add({ focus: false });
 const arrange = createArrange({ player, onChange: relayout });
@@ -338,18 +381,16 @@ $("themeBtn").addEventListener("click", toggleTheme);
 $("layoutBtn").addEventListener("click", toggleLayoutPop);
 $("playBtn").addEventListener("click", play);
 $("pasteBtn").addEventListener("click", pasteAndPlay);
-$("voiceBtn").addEventListener("click", swapVoice);
+$("voiceBtn").addEventListener("click", toggleVoicePop);
 $("speedBtn").addEventListener("click", toggleSpeedPop);
 $("cleanBtn").addEventListener("click", toggleCleanPop);
-$("moreBtn").addEventListener("click", toggleMorePop);
-$("moreVoice").addEventListener("click", swapVoice);
-$("moreClean").addEventListener("click", () => { closePop({ focus: false }); toggleCleanPop(); });
-$("moreBin").addEventListener("click", clearPlayback);
-$("binBtn").addEventListener("click", clearPlayback);
+$("headVoiceBtn").addEventListener("click", toggleVoicePop);
+$("binPlayback").addEventListener("click", clearPlayback);
+$("binScratch").addEventListener("click", () => scratch.clearActive());
 $("sendBtn").addEventListener("click", () => scratch.send());
 $("upBtn").addEventListener("click", () => scratch.send());
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closePop()));
-phoneQuery.addEventListener("change", () => { drawMark(); if (isOpen($("layoutPop"))) drawThumbs(); relayout(); arrange.drawExpand(); });
+phoneQuery.addEventListener("change", () => { closePop({ focus: false }); placeVoicePop(); drawMark(); if (isOpen($("layoutPop"))) drawThumbs(); relayout(); arrange.drawExpand(); });
 
 // for testing in the browser (not used by the app)
 window.__tessa = { player, speed, loadAndPlay, naturalStatus, scratch, cleanText, arrange };

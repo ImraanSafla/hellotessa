@@ -26,6 +26,9 @@ try {
   <header class="top">
     <div class="mark"><span class="mark-orb-wrap"><span class="mark-orb" id="orb"></span><svg class="ring" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15"/></svg></span><h1>Tessa</h1></div>
     <div class="top-actions">
+      <div class="anchor only-phone" id="headVoice">
+        <button type="button" class="hb tb" id="headVoiceBtn" aria-label="Voice: Maeve" aria-haspopup="dialog" aria-expanded="false"><span data-i="maeve"></span></button>
+      </div>
       <div class="anchor">
         <button type="button" class="hb tb" id="layoutBtn" aria-label="Layout" aria-haspopup="dialog" aria-expanded="false" data-tip="Layout" data-key="L"><span data-i="layout"></span></button>
         <div class="pop pop-drop" id="layoutPop" role="dialog" aria-label="Layout" hidden>
@@ -42,9 +45,10 @@ try {
   <main class="work" id="work">
     <section class="box" id="playback" aria-label="Playback">
       <div class="box-head">
-        <span class="grip" aria-hidden="true" data-i="grip"></span>
+        <button type="button" class="grip" data-swap="playback" aria-label="Swap the boxes" data-tip="Click to swap, drag to move" data-i="grip"></button>
         <h2 class="box-label">Playback</h2>
         <span class="grow"></span>
+        <button type="button" class="ib tb" id="binPlayback" aria-label="Clear playback" data-tip="Clear playback"><span data-i="bin"></span></button>
         <button type="button" class="ib tb" data-expand="playback" aria-label="Expand playback" data-tip="Expand playback"><span data-i="expand"></span></button>
       </div>
       <div class="box-body read" id="read" tabindex="0" aria-label="Text being read">
@@ -63,6 +67,7 @@ try {
       <span class="halo" aria-hidden="true"></span>
       <div class="vnote" id="vnote" role="status" hidden></div>
       <div class="bar" id="bar" role="toolbar" aria-label="Controls" aria-orientation="horizontal">
+        <button type="button" class="bar-grip only-desk" id="barGrip" aria-label="Move toolbar" data-tip="Drag to move"><span data-i="grip"></span></button>
         <button type="button" class="b tb only-desk" id="sendBtn" aria-label="Send scratchpad to playback" data-tip="Send scratchpad to playback" data-key="⌘↩"><span data-i="send"></span></button>
         <button type="button" class="b tb only-phone" id="upBtn" aria-label="Send scratchpad to playback"><span data-i="up"></span></button>
         <span class="sep only-desk" aria-hidden="true"></span>
@@ -95,10 +100,22 @@ try {
             </div>
           </div>
         </div>
-        <button type="button" class="b tb only-desk" id="voiceBtn" aria-label="Voice: Maeve" data-tip="Voice: Maeve" data-key="V"><span data-i="voice"></span></button>
+        <div class="anchor anchor-bar anchor-voice" id="barVoice">
+          <button type="button" class="b tb only-desk" id="voiceBtn" aria-label="Voice: Maeve" aria-haspopup="dialog" aria-expanded="false" data-tip="Voice: Maeve" data-key="V"><span data-i="maeve"></span></button>
+          <div class="pop pop-bar" id="voicePop" role="dialog" aria-label="Voice" hidden>
+            <div class="pop-card">
+              <div class="pop-top only-phone"><span class="handle" aria-hidden="true"></span><button type="button" class="pop-x tb" data-close aria-label="Close"><span data-i="close"></span></button></div>
+              <div class="voice-grid" role="radiogroup" aria-label="Voice">
+                <button type="button" class="sq vo tb" data-voice="Maeve" role="radio" aria-checked="false"><span data-i="maeve"></span><span>Maeve</span></button>
+                <button type="button" class="sq vo tb" data-voice="Russell" role="radio" aria-checked="false"><span data-i="russell"></span><span>Russell</span></button>
+              </div>
+              <span class="pointer pointer-bar" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
         <span class="sep only-desk" aria-hidden="true"></span>
         <div class="anchor anchor-bar anchor-clean">
-          <button type="button" class="b tb only-desk" id="cleanBtn" aria-label="Clean" aria-haspopup="dialog" aria-expanded="false" data-tip="Clean" data-key="C"><span data-i="clean"></span></button>
+          <button type="button" class="b tb" id="cleanBtn" aria-label="Clean" aria-haspopup="dialog" aria-expanded="false" data-tip="Clean" data-key="C"><span data-i="clean"></span></button>
           <div class="pop pop-bar" id="cleanPop" role="dialog" aria-label="Clean" hidden>
             <div class="pop-card">
               <div class="pop-top only-phone"><span class="handle" aria-hidden="true"></span><button type="button" class="pop-x tb" data-close aria-label="Close"><span data-i="close"></span></button></div>
@@ -107,25 +124,7 @@ try {
                 <button type="button" class="sq tog tb" data-clean="emojis" aria-label="Emojis" aria-pressed="false" data-tip="Emojis"><span data-i="emoji"></span></button>
                 <button type="button" class="sq tog tb" data-clean="links" aria-label="Links" aria-pressed="false" data-tip="Links"><span data-i="link"></span></button>
                 <button type="button" class="sq tog tb" data-clean="numbers" aria-label="Long numbers" aria-pressed="false" data-tip="Long numbers"><span data-i="num"></span></button>
-                <button type="button" class="auto tb" id="autoClean">Auto clean</button>
-              </div>
-              <span class="pointer pointer-bar" aria-hidden="true"></span>
-            </div>
-          </div>
-        </div>
-        <button type="button" class="b tb only-desk" id="binBtn" aria-label="Clear playback" data-tip="Clear playback"><span data-i="bin"></span></button>
-        <span class="sep only-desk" aria-hidden="true"></span>
-        <button type="button" class="bar-grip only-desk" id="barGrip" aria-label="Move toolbar" data-tip="Move toolbar"><span data-i="grip"></span></button>
-        <div class="anchor anchor-bar anchor-more only-phone">
-          <button type="button" class="b tb" id="moreBtn" aria-label="More" aria-haspopup="dialog" aria-expanded="false"><span data-i="more"></span></button>
-          <div class="pop pop-bar" id="morePop" role="dialog" aria-label="More" hidden>
-            <div class="pop-card">
-              <div class="pop-top"><span class="handle" aria-hidden="true"></span><button type="button" class="pop-x tb" data-close aria-label="Close"><span data-i="close"></span></button></div>
-              <div class="more-grid">
-                <span class="spacer" aria-hidden="true"></span>
-                <button type="button" class="more-item tb" id="moreVoice" aria-label="Voice: Maeve"><span data-i="voice"></span><span id="moreVoiceName">Maeve</span></button>
-                <button type="button" class="more-item tb" id="moreClean" aria-label="Clean"><span data-i="clean"></span><span>Clean</span></button>
-                <button type="button" class="more-item tb" id="moreBin" aria-label="Clear playback"><span data-i="bin"></span><span>Bin</span></button>
+                <button type="button" class="auto tb" id="autoClean" role="switch" aria-checked="true"><span>Auto clean</span><span class="switch" aria-hidden="true"></span></button>
               </div>
               <span class="pointer pointer-bar" aria-hidden="true"></span>
             </div>
@@ -136,10 +135,11 @@ try {
 
     <section class="box" id="scratch" aria-label="Scratchpad">
       <div class="box-head">
-        <span class="grip" aria-hidden="true" data-i="grip"></span>
+        <button type="button" class="grip" data-swap="scratch" aria-label="Swap the boxes" data-tip="Click to swap, drag to move" data-i="grip"></button>
         <div class="tabs" id="tabs" role="tablist" aria-label="Notes"></div>
         <button type="button" class="ib tb" id="newTab" aria-label="New tab" data-tip="New tab"><span data-i="plus"></span></button>
         <span class="grow"></span>
+        <button type="button" class="ib tb" id="binScratch" aria-label="Clear this note" data-tip="Clear this note"><span data-i="bin"></span></button>
         <button type="button" class="ib tb" data-expand="scratch" aria-label="Expand scratchpad" data-tip="Expand scratchpad"><span data-i="expand"></span></button>
       </div>
       <div class="box-body pads" id="pads"></div>

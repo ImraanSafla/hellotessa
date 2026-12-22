@@ -162,14 +162,25 @@ export function createScratchpad({ tabsEl, padsEl, countEl, newBtn, onSend, onTi
 
   // the most recently edited note goes to playback (or the open one, if none has been edited)
   function send(note) {
-    const pick = note || (lastEdited && notes.includes(lastEdited) ? lastEdited : active);
+    const has = n => n && notes.includes(n) && n.ta.value.trim();
+    const pick = note || [lastEdited, active, ...[...notes].sort((a, b) => b.edited - a.edited)].find(has) || active;
     onSend(pick?.ta.value || "", pick);
+  }
+
+  // the bin: empties the open note. Done as an edit, so Cmd+Z brings the text back.
+  function clearActive() {
+    const ta = active?.ta;
+    if (!ta) return;
+    ta.focus({ preventScroll: true });
+    if (!ta.value) return;
+    ta.select();
+    if (!document.execCommand("delete") || ta.value) { ta.value = ""; count(); }
   }
 
   newBtn.addEventListener("click", () => add());
 
   return {
-    add, send, select, close,
+    add, send, select, close, clearActive,
     get notes() { return notes; },
     get active() { return active; },
     hasText: () => notes.some(n => n.ta.value.trim()),

@@ -1,5 +1,5 @@
 // Moving things: drag a box by its grip onto a snap zone, drag the toolbar by its grip into a dashed slot,
-// and expand a box so the other one tucks away as a floating side tab. Desktop only (the phone is fixed).
+// click a box's grip to swap the two boxes, and expand a box so the other one tucks away as a floating side tab. Desktop only (the phone is fixed).
 import { settings, setSettings } from "./settings.js";
 import { applyLayout, isPhone, canSideBySide, getExpanded, setExpanded } from "./layout.js";
 import { icon } from "./icons-dom.js";
@@ -12,6 +12,7 @@ export function createArrange({ player, onChange }) {
 
   // ---------- shared drag machinery ----------
   // slots: [{ id, rect }] in page coordinates. Returns the slot under the pointer (or null) as it moves.
+  let lastDrag = 0;
   function dragSession(e, { slots, ghost, grab, onDrop, bodyClass }) {
     const layer = document.createElement("div");
     layer.className = "drag-layer"; layer.setAttribute("aria-hidden", "true");
@@ -35,6 +36,7 @@ export function createArrange({ player, onChange }) {
       if (hit !== over) { els[over]?.classList.remove("on", "t-zone"); over = hit < 0 ? null : hit; if (over !== null) els[over].classList.add("on", "t-zone"); }
     };
     const end = drop => {
+      lastDrag = Date.now();
       document.removeEventListener("pointermove", place);
       document.removeEventListener("pointerup", up);
       document.removeEventListener("keydown", esc, true);
@@ -134,16 +136,28 @@ export function createArrange({ player, onChange }) {
       onDrop: id => { setSettings({ toolbar: id }); applyLayout(); onChange?.(); },
     });
   });
-  // without a mouse: the grip is a button that moves the toolbar to its next place
+  // the toolbar only moves by dragging. For anyone on a keyboard, the arrow keys move it while the grip has focus.
   const ORDER = ["bottom", "left", "top", "middle"];
-  grip.addEventListener("click", () => {
-    if (isPhone()) return;
-    let i = ORDER.indexOf(settings.toolbar);
-    let next = ORDER[(i + 1) % ORDER.length];
-    if (next === "middle" && (getExpanded() || (settings.layout.endsWith("left") && canSideBySide()))) next = "bottom";
+  grip.addEventListener("keydown", e => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step || isPhone()) return;
+    e.preventDefault(); e.stopPropagation();
+    const noMiddle = getExpanded() || (settings.layout.endsWith("left") && canSideBySide());
+    const places = noMiddle ? ORDER.filter(x => x !== "middle") : ORDER;
+    const next = places[(Math.max(0, places.indexOf(settings.toolbar)) + step + places.length) % places.length];
     setSettings({ toolbar: next }); applyLayout(); onChange?.();
     grip.focus();
   });
+
+  // ---------- click a box's grip: the two boxes swap places ----------
+  const SWAP = { "playback-top": "scratch-top", "scratch-top": "playback-top", "playback-left": "scratch-left", "scratch-left": "playback-left" };
+  document.querySelectorAll("[data-swap]").forEach(b => b.addEventListener("click", e => {
+    if (isPhone() || Date.now() - lastDrag < 250) return; // letting go of a drag isn't a click
+    if (getExpanded()) { expand(getExpanded() === "p" ? "s" : "p"); return; } // one box showing: show the other
+    setSettings({ layout: SWAP[settings.layout] });
+    applyLayout(); onChange?.();
+    if (e.detail === 0) b.focus({ preventScroll: true }); // keyboard only, so a mouse click leaves no focus ring
+  }));
 
   // ---------- expand and the floating side tab ----------
   const sidetab = $("sidetab");

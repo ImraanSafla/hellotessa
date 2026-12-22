@@ -60,6 +60,7 @@ svg { display: block; flex: none; }
   border-bottom: 1px solid var(--t-line); font: var(--t-type-label);
 }
 #scratch .box-head { gap: 4px; }
+#binScratch { margin-right: 2px; } /* lines up with the bin in the playback box */
 #scratch .grip { margin-right: 6px; }
 .box-label { margin: 0; font: inherit; }
 .grow { flex: 1; }
@@ -167,13 +168,15 @@ svg { display: block; flex: none; }
 }
 .pointer-up { right: 14px; top: -8px; border-width: 1px 0 0 1px; border-radius: 4px 0 0 0; transform: rotate(45deg); }
 
-.thumbs { display: grid; grid-template-columns: repeat(2, var(--t-size-square)); gap: var(--t-size-square-gap); }
+.pop-drop .pop-card { padding: 10px; }
+.pop-drop .pop-top { display: none !important; } /* small drop-downs have no handle bar or close */
+.thumbs { display: grid; grid-auto-flow: column; grid-auto-columns: 44px; gap: 8px; } /* one line, small */
 .thumb {
-  display: block; width: var(--t-size-square); height: var(--t-size-square); padding: 10px; border: 0; border-radius: var(--t-r-button);
+  display: block; width: 44px; height: 44px; padding: 8px; border: 0; border-radius: var(--t-r-tab);
   background: var(--t-button);
 }
 .thumb[aria-checked="true"] { box-shadow: 0 0 0 2px var(--t-accent); }
-.thumb > span { display: flex; gap: 4px; width: 100%; height: 100%; }
+.thumb > span { display: flex; gap: 3px; width: 100%; height: 100%; }
 .thumb i { flex: 1; border-radius: 3px; border: 1px solid var(--t-line); }
 .thumb i.p { background: var(--t-thumb-playback); }
 .thumb i.s { background: var(--t-thumb-scratch); }
@@ -287,24 +290,44 @@ html.rm *, html.rm *::before, html.rm *::after { animation: none !important; tra
 
 /* ---------- Clean pop-up: three icon toggles, then Auto clean ---------- */
 .clean-grid { display: grid; grid-template-columns: repeat(3, var(--t-size-square)); gap: var(--t-size-square-gap); }
-.clean-grid .spacer, .more-grid .spacer { display: none; }
+.clean-grid .spacer { display: none; }
 .tog { background: var(--t-toggle-off); color: var(--t-toggle-off-ink); border: var(--t-toggle-off-border); }
 .tog svg { width: 24px; height: 24px; }
 .tog.on { background: var(--t-on); color: var(--t-on-ink); border-color: transparent; }
-.auto { grid-column: 1 / -1; height: 52px; border: 0; border-radius: var(--t-r-button); background: var(--t-on); color: var(--t-on-ink); font: 600 16px var(--t-font); }
-
-/* phone More pop-up items */
-.more-grid { display: grid; grid-template-columns: repeat(4, var(--t-size-square)); justify-content: space-between; }
-.more-item {
-  width: var(--t-size-square); height: var(--t-size-square); padding: 0; border: 0; border-radius: var(--t-r-button);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  background: var(--t-button); color: var(--t-ink); font: 600 11px var(--t-font);
+/* Auto clean: the switch for the whole tool */
+.auto {
+  grid-column: 1 / -1; height: 52px; padding: 0 14px 0 16px; border: 0; border-radius: var(--t-r-button);
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--t-button); color: var(--t-ink); font: 600 16px var(--t-font);
 }
-.more-item svg { width: 22px; height: 22px; }
+.switch { flex: none; position: relative; width: 44px; height: 26px; border-radius: 13px; background: var(--t-toggle-off-ink); transition: background-color .2s ease; }
+.switch::after {
+  content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: translate .22s var(--t-spring);
+}
+.auto[aria-checked="true"] .switch { background: var(--t-on); }
+.auto[aria-checked="true"] .switch::after { translate: 18px 0; background: var(--t-on-ink); }
+/* switched off: the picks are remembered but rest */
+.clean-off .tog.on { background: var(--t-button); color: var(--t-toggle-off-ink); }
 
-/* ---------- the toolbar grip is a button (drag it, or click to move the toolbar on) ---------- */
+/* ---------- Voice pop-up: the two characters ---------- */
+.voice-grid { display: grid; grid-template-columns: repeat(2, 76px); gap: var(--t-size-square-gap); }
+.vo { width: 76px; height: 84px; flex-direction: column; gap: 6px; font: 600 13px var(--t-font); }
+.vo svg { width: 30px; height: 30px; stroke-width: 1.6; }
+
+/* ---------- hover moves changed or added after the Figma feedback (motion.css is generated, so they live here) ---------- */
+.tb:hover .i-plus { rotate: none; scale: 1.16; }
+.tb:hover .i-x { rotate: none; }
+.pop-x:hover .i-x, .tab-x:hover .i-x { scale: 1.16; }
+.tb svg { overflow: visible; } /* moving parts (the bin's lid) can leave the icon's square without being cut off */
+.tb:hover .i-down { translate: 0 2px; }
+.tb:hover .i-sendr { translate: 1.5px -1px; }
+
+/* ---------- grips are buttons: drag to move; a click on a box's grip swaps the boxes ---------- */
 button.bar-grip { padding: 0; border: 0; background: transparent; border-radius: 6px; cursor: grab; touch-action: none; }
-.grip { touch-action: none; }
+button.grip { flex: none; position: relative; padding: 0; border: 0; background: transparent; border-radius: 6px; touch-action: none; }
+.grip::before { content: ""; position: absolute; inset: -12px -6px -12px -10px; } /* an easier target than the dots */
+.grip:hover, .bar-grip:hover { color: var(--t-ink); }
 
 /* ---------- dragging: snap zones, dashed slots and the lifted box or toolbar ---------- */
 .drag-layer { position: fixed; inset: 0; z-index: 40; pointer-events: none; }

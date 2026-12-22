@@ -37,7 +37,6 @@
 
   .pop-card { padding: 12px; }
   .pointer-up { right: 12px; }
-  .thumbs { grid-template-columns: repeat(2, var(--t-size-square)); }
 }
 
 /* phone pop-ups: cards just above the toolbar, pointer to their button, handle bar and close */
@@ -68,9 +67,9 @@
 }
 
 @media (max-width: 767px) {
-  .anchor-clean { display: contents; } /* its button is desktop only; the pop-up rides on the toolbar */
+  .anchor-voice { display: contents; } /* on the phone the voice button lives in the header */
   .clean-grid { grid-template-columns: repeat(4, var(--t-size-square)); justify-content: space-between; column-gap: 0; row-gap: 12px; }
-  .clean-grid .spacer, .more-grid .spacer { display: block; }
+  .clean-grid .spacer { display: block; }
   .auto { height: var(--t-size-square); }
 }
 
@@ -79,3 +78,4 @@
   #playback.big .read { padding: 14px 16px; font: 400 19px/1.6 var(--t-font); }
   #scratch.big .pad { padding: 14px 16px; font-size: 15px; }
 }
+@media (max-width: 767px) { #binScratch { margin-right: 4px; } }

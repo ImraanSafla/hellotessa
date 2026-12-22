@@ -46,7 +46,7 @@ export function createPlayer({ speed = 1.5, voice = "Maeve", unlock } = {}) {
       onWord(w) { if (my !== ticket) return; wi = w; emit("word"); },
       onDone({ seconds }) {
         if (my !== ticket) return;
-        learn(s.words.length - from, seconds);
+        if (!from) learn(s.words.length, seconds); // whole sentences only: a scrap after a voice or speed change misjudges the pace
         if (si + 1 >= doc.sentences.length) { playing = false; ended = true; handle = null; wi = 0; emit("end"); return; }
         si++; wi = 0;
         emit("sentence");

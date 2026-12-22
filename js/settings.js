@@ -7,7 +7,7 @@ export const DEFAULTS = Object.freeze({
   speed: 1.5,
   voice: "Maeve",               // Maeve or Russell
   theme: "system",              // system, light, dark
-  clean: { emojis: true, links: true, numbers: false },
+  clean: { auto: true, emojis: true, links: true, numbers: false }, // auto: the switch for the whole Clean tool
   naturalVoice: false,          // whether the Phonon download has completed
 });
 
@@ -19,13 +19,15 @@ function clean(raw) {
   const r = raw && typeof raw === "object" ? raw : {};
   const c = r.clean && typeof r.clean === "object" ? r.clean : {};
   const bool = (v, d) => (typeof v === "boolean" ? v : d);
+  const picks = { emojis: bool(c.emojis, DEFAULTS.clean.emojis), links: bool(c.links, DEFAULTS.clean.links), numbers: bool(c.numbers, DEFAULTS.clean.numbers) };
+  const any = picks.emojis || picks.links || picks.numbers;
   return {
     layout: LAYOUTS.includes(r.layout) ? r.layout : DEFAULTS.layout,
     toolbar: TOOLBARS.includes(r.toolbar) ? r.toolbar : DEFAULTS.toolbar,
     speed: Number.isFinite(r.speed) && r.speed >= 0.8 && r.speed <= 3.5 ? Math.round(r.speed * 10) / 10 : DEFAULTS.speed,
     voice: r.voice === "Russell" ? "Russell" : "Maeve",
     theme: ["system", "light", "dark"].includes(r.theme) ? r.theme : DEFAULTS.theme,
-    clean: { emojis: bool(c.emojis, DEFAULTS.clean.emojis), links: bool(c.links, DEFAULTS.clean.links), numbers: bool(c.numbers, DEFAULTS.clean.numbers) },
+    clean: { auto: any && bool(c.auto, DEFAULTS.clean.auto), ...picks }, // nothing picked: the switch goes off by itself
     naturalVoice: bool(r.naturalVoice, DEFAULTS.naturalVoice),
   };
 }
