@@ -2,7 +2,7 @@
 const KEY = "tessa.settings.v1";
 
 export const DEFAULTS = Object.freeze({
-  layout: "playback-top",       // playback-top, scratch-top, playback-left, scratch-left
+  layout: "playback-left",      // playback-left, scratch-left, playback-top, scratch-top (stacks by itself when narrow)
   toolbar: "bottom",            // top, middle, bottom, left (desktop only)
   speed: 1.5,
   voice: "Maeve",               // Maeve or Russell
@@ -11,7 +11,7 @@ export const DEFAULTS = Object.freeze({
   naturalVoice: false,          // whether the Phonon download has completed
 });
 
-const LAYOUTS = ["playback-top", "scratch-top", "playback-left", "scratch-left"];
+const LAYOUTS = ["playback-left", "scratch-left", "playback-top", "scratch-top"];
 const TOOLBARS = ["top", "middle", "bottom", "left"];
 
 // Anything missing or broken falls back to its default, one field at a time.

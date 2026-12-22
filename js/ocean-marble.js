@@ -41,6 +41,7 @@ export function oceanMarble(S, { dark = false, small = S < 64, seed = 4 } = {}) 
   const body = span(`inset:0;border-radius:50%;background:radial-gradient(circle farthest-side at 44% 40%,rgba(240,246,255,${a0}) 0%,rgba(214,230,255,${a1}) 40%,rgba(140,195,255,.28) 75%,rgba(60,135,240,.5) 100%)`);
   const k = small ? 1.25 : 1;
   const a = v => Math.min(1, v * k).toFixed(2);
+  const pace = small ? EN * 2.6 : EN; // at header size the drift is only a pixel or two, so it runs quicker and the whole sea turns
   const currents = [ // left, top, width, height, colour, path, seconds, blur
     [-16, 50, 80, 64, `rgba(80,150,255,${a(.62)})`, "oc1", 19, .02],
     [50, -14, 58, 48, `rgba(95,168,255,${a(.55)})`, "oc2", 23, .025],
@@ -51,9 +52,9 @@ export function oceanMarble(S, { dark = false, small = S < 64, seed = 4 } = {}) 
   ];
   let liquid = currents.map(([x, y, w, h, c, p, d, bl], i) =>
     `<span class="oc" style="position:absolute;left:${x}%;top:${y}%;width:${w}%;height:${h}%;background:radial-gradient(closest-side,${c},rgba(255,255,255,0));` +
-    `filter:blur(${px(Math.max(.6, S * bl))});animation-name:${p};animation-duration:${(d / EN).toFixed(1)}s;animation-delay:-${((i * 3.7) % d).toFixed(1)}s"></span>`).join("");
+    `filter:blur(${px(Math.max(.6, S * bl))});animation-name:${p};animation-duration:${(d / pace).toFixed(1)}s;animation-delay:-${((i * 3.7) % d).toFixed(1)}s"></span>`).join("");
   const turb = S >= 40 ? `filter:url(#oc-turb${S < 100 ? "s" : ""});` : "";
-  liquid = `<span style="position:absolute;inset:-6%;${turb}">${liquid}</span>`;
+  liquid = `<span class="${small ? "oc-turn" : ""}" style="position:absolute;inset:-6%;${turb}">${liquid}</span>`;
 
   let bubbles = "";
   if (S >= 64) {
@@ -80,7 +81,7 @@ export function oceanMarble(S, { dark = false, small = S < 64, seed = 4 } = {}) 
     span(`inset:0;border-radius:50%;translate:-${px(off)} -${px(off * .75)};background:rgba(150,205,255,.9);-webkit-mask:${ring(89, 99)};mask:${ring(89, 99)};mix-blend-mode:screen;opacity:.4`),
     span(`inset:0;border-radius:50%;translate:${px(off)} ${px(off * .75)};background:rgba(90,240,255,.9);-webkit-mask:${ring(89, 99)};mask:${ring(89, 99)};mix-blend-mode:screen;opacity:.45`),
     span(`inset:0;border-radius:50%;background:conic-gradient(from var(--ga),transparent 0%,#9fd0ff 6%,#7fe8ff 12%,#ffffff 15%,transparent 22%,transparent 50%,#bfe6ff 57%,#a6fff0 63%,#7fdcff 67%,transparent 75%);` +
-      `-webkit-mask:${ring(88, 99)};mask:${ring(88, 99)};mix-blend-mode:screen;opacity:.7;filter:blur(${px(Math.max(.4, S * .005))})`, "oc-gl"),
+      `-webkit-mask:${ring(88, 99)};mask:${ring(88, 99)};mix-blend-mode:screen;opacity:.7;filter:blur(${px(Math.max(.4, S * .005))})`, small ? "oc-gl oc-round" : "oc-gl"),
   ].join("");
 
   const halo = dark ? "rgba(120,170,255,.45)" : "rgba(40,90,230,.35)";

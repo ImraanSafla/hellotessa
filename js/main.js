@@ -67,13 +67,13 @@ motionQuery.addEventListener("change", () => pauseOceanTurbulence(reduceMotion()
 
 // ---------- layout pop-up ----------
 const LAYOUTS = [
-  ["playback-top", "Playback on top", "column", "ps"],
-  ["scratch-top", "Scratchpad on top", "column", "sp"],
   ["playback-left", "Playback left", "row", "ps"],
   ["scratch-left", "Scratchpad left", "row", "sp"],
+  ["playback-top", "Playback on top", "column", "ps"],
+  ["scratch-top", "Scratchpad on top", "column", "sp"],
 ];
 function drawThumbs() {
-  const list = isPhone() ? LAYOUTS.slice(0, 2) : LAYOUTS;
+  const list = isPhone() ? LAYOUTS.filter(([id]) => id.endsWith("-top")) : LAYOUTS;
   // on the phone a side-by-side choice shows as its stacked twin
   const current = isPhone() ? settings.layout.replace("-left", "-top") : settings.layout;
   const box = $("thumbs");
@@ -159,10 +159,10 @@ function note(text, { fade = 0 } = {}) {
 }
 function startNatural({ quiet = false } = {}) {
   if (naturalStatus.state === "loading" || naturalStatus.state === "ready") return;
-  if (!quiet) { showRing(0); note("Getting the natural voice ready"); }
+  if (!quiet) { showRing(0); note(isPhone() ? "Natural voice" : "Getting the natural voice ready"); }
   loadNatural({
     backend: params.get("engine") === "cpu" ? "cpu" : undefined, // test switch: the processor version
-    progress: pct => { if (quiet) return; showRing(pct); note(`Getting the natural voice ready ${Math.min(99, Math.round(pct))}%`); },
+    progress: pct => { if (quiet) return; showRing(pct); note(`${isPhone() ? "Natural voice" : "Getting the natural voice ready"} ${Math.min(99, Math.round(pct))}%`); },
   }).then(() => {
     showRing(null);
     player.useEngine(naturalVoice);

@@ -62,8 +62,7 @@
 }
 
 @media (max-width: 767px) {
-  /* on the phone there's no room under the toolbar, so the note sits just above it */
-  .vnote { top: auto; bottom: 100%; margin: 0 0 8px; }
+  .vnote { margin-left: 0; font-size: 12px; } /* shorter words here too: see note() in main.js */
 }
 
 @media (max-width: 767px) {

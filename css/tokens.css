@@ -40,6 +40,10 @@
   --t-zone: rgba(255,255,255,.4);                /* empty snap zone */
   --t-zone-line: rgba(11,87,208,.35);            /* snap zone dashed edge */
   --t-zone-on: rgba(194,219,255,.55);            /* snap zone being targeted */
+  --t-zone-home: rgba(178,156,255,.30);        /* the spot the lifted box or toolbar came from */
+  --t-zone-home-line: rgba(112,84,200,.45);    /* its edge */
+  --t-zone-home-on: rgba(178,156,255,.50);     /* the same spot being targeted: letting go puts it back */
+  --t-zone-home-ink: #7054c8;                  /* its edge while targeted */
   --t-toggle-off: #ffffff;                       /* Clean toggle, off */
   --t-toggle-off-ink: #8d9096;                   /* Clean toggle icon, off */
   --t-toggle-off-border: 1px solid rgba(0,0,0,.10); /* Clean toggle edge, off */
@@ -116,6 +120,10 @@
   --t-zone: rgba(255,255,255,.03);               /* empty snap zone */
   --t-zone-line: rgba(168,199,250,.35);          /* snap zone dashed edge */
   --t-zone-on: rgba(168,199,250,.18);            /* snap zone being targeted */
+  --t-zone-home: rgba(170,140,255,.24);        /* the spot the lifted box or toolbar came from */
+  --t-zone-home-line: rgba(196,178,255,.45);   /* its edge */
+  --t-zone-home-on: rgba(170,140,255,.38);     /* the same spot being targeted: letting go puts it back */
+  --t-zone-home-ink: #c4b2ff;                  /* its edge while targeted */
   --t-toggle-off: rgba(255,255,255,.04);         /* Clean toggle, off */
   --t-toggle-off-ink: #80868b;                   /* Clean toggle icon, off */
   --t-toggle-off-border: 1px solid rgba(255,255,255,.12); /* Clean toggle edge, off */
@@ -167,6 +175,10 @@
     --t-zone: rgba(255,255,255,.03);               /* empty snap zone */
     --t-zone-line: rgba(168,199,250,.35);          /* snap zone dashed edge */
     --t-zone-on: rgba(168,199,250,.18);            /* snap zone being targeted */
+    --t-zone-home: rgba(170,140,255,.24);        /* the spot the lifted box or toolbar came from */
+    --t-zone-home-line: rgba(196,178,255,.45);   /* its edge */
+    --t-zone-home-on: rgba(170,140,255,.38);     /* the same spot being targeted: letting go puts it back */
+    --t-zone-home-ink: #c4b2ff;                  /* its edge while targeted */
     --t-toggle-off: rgba(255,255,255,.04);         /* Clean toggle, off */
     --t-toggle-off-ink: #80868b;                   /* Clean toggle icon, off */
     --t-toggle-off-border: 1px solid rgba(255,255,255,.12); /* Clean toggle edge, off */

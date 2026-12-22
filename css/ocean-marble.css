@@ -11,4 +11,7 @@
 .oc-tw{animation:ocTw 2.4s ease-in-out infinite}@keyframes ocTw{0%,100%{opacity:.95}50%{opacity:.15}}
 .oc-up{animation-name:ocUp;animation-timing-function:cubic-bezier(.4,.1,.7,.9);animation-iteration-count:infinite}
 @keyframes ocUp{0%{translate:0 0;opacity:.95}50%{translate:3px -30%}85%{opacity:.7}100%{translate:-2px -62%;opacity:0}}
+/* header size: the currents turn slowly together and the glint travels right round the rim */
+.oc-turn{animation:ocTurn 11s linear infinite}@keyframes ocTurn{to{rotate:360deg}}
+.oc-gl.oc-round{animation:ocRound 7s linear infinite}@keyframes ocRound{from{--ga:200deg}to{--ga:560deg}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}

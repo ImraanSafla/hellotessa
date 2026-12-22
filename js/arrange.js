@@ -13,12 +13,12 @@ export function createArrange({ player, onChange }) {
   // ---------- shared drag machinery ----------
   // slots: [{ id, rect }] in page coordinates. Returns the slot under the pointer (or null) as it moves.
   let lastDrag = 0;
-  function dragSession(e, { slots, ghost, grab, onDrop, bodyClass }) {
+  function dragSession(e, { slots, home, ghost, grab, onDrop, bodyClass }) {
     const layer = document.createElement("div");
     layer.className = "drag-layer"; layer.setAttribute("aria-hidden", "true");
     const els = slots.map(s => {
       const d = document.createElement("div");
-      d.className = "slot";
+      d.className = s.id === home ? "slot home" : "slot"; // home: where it lives now
       Object.assign(d.style, { left: `${s.rect.left}px`, top: `${s.rect.top}px`, width: `${s.rect.width}px`, height: `${s.rect.height}px` });
       layer.append(d);
       return d;
@@ -104,7 +104,7 @@ export function createArrange({ player, onChange }) {
       const scale = Math.min(400, r.width) / r.width;
       const grab = { x: (down.clientX - r.left) * scale, y: Math.min(40, down.clientY - r.top) };
       dragSession(ev, {
-        slots, ghost, grab, bodyClass: "dragging-boxes",
+        slots, home: canSideBySide() ? settings.layout : settings.layout.replace("-left", "-top"), ghost, grab, bodyClass: "dragging-boxes",
         onDrop: (id, at) => rearrange(() => { if (id) setSettings({ layout: id }); }, { from: { [which]: at }, lead: which }),
       });
     });
@@ -135,7 +135,7 @@ export function createArrange({ player, onChange }) {
     if (bar.getAttribute("aria-orientation") === "vertical") ghost.classList.add("vertical");
     const grab = { x: down.clientX - r.left, y: down.clientY - r.top };
     dragSession(ev, {
-      slots, ghost, grab, bodyClass: "dragging-bar",
+      slots, home: slots.some(s => s.id === settings.toolbar) ? settings.toolbar : "bottom", ghost, grab, bodyClass: "dragging-bar",
       onDrop: (id, at) => rearrange(() => { if (id) setSettings({ toolbar: id }); }, { from: { barWrap: at } }),
     });
   });

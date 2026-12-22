@@ -33,10 +33,10 @@ svg { display: block; flex: none; }
 
 /* ---------- header ---------- */
 .top { flex: none; height: 48px; display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 6; }
-.mark { display: flex; align-items: center; gap: 10px; }
+.mark { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .mark-orb { display: flex; }
 .mark h1 { margin: 0; font: var(--t-type-wordmark); letter-spacing: -.01em; }
-.top-actions { display: flex; gap: 12px; }
+.top-actions { display: flex; flex: none; gap: 12px; }
 .anchor { position: relative; }
 .hb {
   width: var(--t-size-header-button); height: var(--t-size-header-button); padding: 0; border-radius: 50%;
@@ -254,20 +254,17 @@ html.rm *, html.rm *::before, html.rm *::after { animation: none !important; tra
 }
 @keyframes toastIn { from { opacity: 0; translate: -50% -6px; } }
 
-/* ---------- natural voice download: a thin ring round the marble, and a small glass note by the toolbar ---------- */
+/* ---------- natural voice download: a thin ring round the marble, and a short note beside the wordmark ---------- */
 .mark-orb-wrap { position: relative; display: flex; }
 .ring { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); rotate: -90deg; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
 .ring circle { fill: none; stroke: var(--t-accent); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 94.25; stroke-dashoffset: 94.25; transition: stroke-dashoffset .3s ease; }
 .mark-orb-wrap:has(.loading) .ring { opacity: 1; }
 .vnote {
-  position: absolute; left: 50%; top: 100%; margin-top: 8px; translate: -50% 0; white-space: nowrap; z-index: 3;
-  padding: 5px 12px; border-radius: 999px; background: var(--t-popup); border: var(--t-popup-border);
-  box-shadow: 0 4px 14px rgba(0,0,0,.08); -webkit-backdrop-filter: var(--t-blur); backdrop-filter: var(--t-blur);
-  font: 500 13px var(--t-font); font-variant-numeric: tabular-nums; color: var(--t-muted);
+  min-width: 0; margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 500 14px var(--t-font); font-variant-numeric: tabular-nums; color: var(--t-muted);
   transition: opacity .4s ease;
 }
 .vnote.going { opacity: 0; }
-.bar-wrap.vertical .vnote { left: 0; translate: 0 0; }
 
 /* ---------- scratchpad notes ---------- */
 .pads { position: relative; overflow: hidden; }
@@ -340,6 +337,9 @@ button.grip { flex: none; position: relative; padding: 0; border: 0; background:
 .drag-layer { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
 .slot { position: fixed; border-radius: 16px; border: 2px dashed var(--t-zone-line); background: var(--t-zone); transition: background-color .15s ease, border-color .15s ease; }
 .slot.on { border: 2px solid var(--t-accent); background: var(--t-zone-on); }
+/* where the lifted thing lives now: violet and solid, so you never lose track of where it came from */
+.slot.home { border: 2px solid var(--t-zone-home-line); background: var(--t-zone-home); }
+.slot.home.on { border-color: var(--t-zone-home-ink); background: var(--t-zone-home-on); }
 .lifted-wrap { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; }
 .lifted { rotate: 2deg; scale: 1.02; animation: liftIn var(--t-dur-press) var(--t-spring); box-shadow: 0 24px 60px rgba(20,40,90,.28), 0 4px 12px rgba(0,0,0,.08) !important; }
 .lifted.t-lift { animation: liftIn var(--t-dur-press) var(--t-spring), tLift 2.6s ease-in-out .22s infinite; }
