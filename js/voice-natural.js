@@ -62,7 +62,36 @@ export function loadNatural({ progress, backend } = {}) {
 // ---------- rendering, one sentence at a time, in a queue so the one you need goes first ----------
 const clips = new Map(); // key -> Promise of a clip
 const MAX_CLIPS = 48;
-let queue = Promise.resolve();
+// One render at a time. The sentence you're waiting for goes first; the ones being made ready ahead wait their turn,
+// and any no longer needed (you jumped, or changed voice or speed) are dropped before they start.
+const waiting = [];
+let busy = false;
+function enqueue(k, work, urgent) {
+  return new Promise((ok, no) => {
+    const job = { k, work, ok, no, urgent }, i = waiting.findIndex(j => !j.urgent);
+    urgent && i >= 0 ? waiting.splice(i, 0, job) : waiting.push(job);
+    pump();
+  });
+}
+async function pump() {
+  if (busy || !waiting.length) return;
+  busy = true;
+  const job = waiting.shift();
+  try { job.ok(await job.work()); } catch (err) { job.no(err); }
+  busy = false;
+  pump();
+}
+function hurry(k) {
+  const i = waiting.findIndex(j => j.k === k && !j.urgent);
+  if (i < 0) return;
+  const [job] = waiting.splice(i, 1);
+  job.urgent = true;
+  const at = waiting.findIndex(j => !j.urgent);
+  waiting.splice(at < 0 ? waiting.length : at, 0, job);
+}
+function dropAllBut(keep) {
+  for (let i = waiting.length - 1; i >= 0; i--) if (!keep.has(waiting[i].k)) waiting.splice(i, 1)[0].no(new Error("No longer needed"));
+}
 const gain = { Maeve: { v: 0, n: 0 }, Russell: { v: 0, n: 0 } };
 
 function key(s, mode, voice) { return `${voice}|${mode}|${s.text}`; }
@@ -88,10 +117,10 @@ function wav(pcm) {
   return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
 }
 
-function render(s, mode, voice) {
+function render(s, mode, voice, urgent = false) {
   const k = key(s, mode, voice);
-  if (clips.has(k)) { const c = clips.get(k); clips.delete(k); clips.set(k, c); return c; } // keep recent ones
-  const job = queue.then(async () => {
+  if (clips.has(k)) { if (urgent) hurry(k); const c = clips.get(k); clips.delete(k); clips.set(k, c); return c; } // keep recent ones
+  const job = enqueue(k, async () => {
     const engine = await loadNatural();
     const { text, owner } = spoken(s);
     if (!text) return { silent: true, starts: s.words.map(() => 0), length: 0 };
@@ -109,8 +138,7 @@ function render(s, mode, voice) {
     const made = length / ((performance.now() - t0) / 1000);
     quick = quick ? quick * 0.7 + made * 0.3 : made;
     return { url: wav(r.audio), starts, length, made };
-  });
-  queue = job.catch(() => {});
+  }, urgent);
   clips.set(k, job);
   job.catch(() => clips.delete(k));
   while (clips.size > MAX_CLIPS) { const [old, p] = clips.entries().next().value; clips.delete(old); p.then(c => c.url && URL.revokeObjectURL(c.url)).catch(() => {}); }
@@ -121,10 +149,10 @@ function render(s, mode, voice) {
 // (most computers) both renders are made for every sentence, so each one is exact; on slower devices
 // the figure is learnt from the first few sentences and reused, which is close but not exact.
 let quick = 0; // how many times faster than real time this device makes speech
-async function gainFor(s, voice) {
+async function gainFor(s, voice, urgent = false) {
   const g = gain[voice] || (gain[voice] = { v: 0, n: 0 });
   if (g.n >= 3 && quick < 8) return g.v;
-  const [a, b] = await Promise.all([render(s, "normal", voice), render(s, "fast", voice)]);
+  const [a, b] = await Promise.all([render(s, "normal", voice, urgent), render(s, "fast", voice, urgent)]);
   if (a.length > 1 && b.length > 0.5) {
     const exact = a.length / b.length;
     if (g.n < 20) { g.v = (g.v * g.n + exact) / (g.n + 1); g.n++; }
@@ -142,6 +170,7 @@ const SILENCE = wav(new Float32Array(2400));
 export function unlockAudio() {
   if (unlockAudio.done) return;
   unlockAudio.done = true;
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* optional: tells iPhone this is listening, so it carries on when locked */ }
   audio.src = SILENCE;
   audio.play().catch(() => { unlockAudio.done = false; });
 }
@@ -152,10 +181,11 @@ export const naturalVoice = {
   speak(s, from, opts, cb) {
     let stopped = false, frame = 0, word = from, startedAt = 0;
     const voice = opts.voice, speed = opts.speed, mode = speed >= FAST_FROM ? "fast" : "normal";
-    const stop = () => { stopped = true; cancelAnimationFrame(frame); audio.onended = audio.onerror = null; };
+    const stop = () => { stopped = true; cancelAnimationFrame(frame); audio.onended = audio.onerror = audio.onpause = audio.ontimeupdate = null; };
 
     (async () => {
-      const [clip, g] = await Promise.all([render(s, mode, voice), mode === "fast" ? gainFor(s, voice) : 1]);
+      dropAllBut(new Set([s, ...(opts.ahead || [])].flatMap(x => [key(x, "normal", voice), key(x, "fast", voice)])));
+      const [clip, g] = await Promise.all([render(s, mode, voice, true), mode === "fast" ? gainFor(s, voice, true) : 1]);
       // get the next sentences ready while this one plays
       for (const next of opts.ahead || []) (mode === "fast" ? gainFor(next, voice) : render(next, mode, voice)).catch(() => {});
       if (stopped) return;
@@ -173,15 +203,17 @@ export const naturalVoice = {
       audio.playbackRate = rate;
       startedAt = performance.now();
       if (from) cb.onWord(from);
-      const follow = () => {
-        if (stopped) return;
+      const sync = () => {
         const t = audio.currentTime;
         let k = word;
         while (k + 1 < clip.starts.length && clip.starts[k + 1] <= t) k++;
         if (k !== word) { word = k; cb.onWord(k); }
-        frame = requestAnimationFrame(follow);
       };
+      const follow = () => { if (stopped) return; sync(); frame = requestAnimationFrame(follow); };
       follow();
+      audio.ontimeupdate = () => { if (!stopped && document.hidden) sync(); }; // screen locked: keep our place without drawing
+      // paused from outside Tessa (a phone call, headphones pulled out): show it as paused, at the right word
+      audio.onpause = () => { if (stopped || audio.ended || !audio.paused) return; sync(); cb.onPaused?.(); };
     })().catch(err => { if (!stopped) { stop(); cb.onError?.(err); } });
 
     return { stop() { if (stopped) return; stop(); audio.pause(); } };

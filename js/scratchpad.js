@@ -103,8 +103,13 @@ export function createScratchpad({ tabsEl, padsEl, countEl, newBtn, onSend, onTi
       x.append(icon("close"));
       x.addEventListener("click", e => { e.stopPropagation(); askClose(note, x); });
       tab.append(name, x);
-      tab.addEventListener("click", () => { if (note !== active) select(note, { focus: true }); });
-      tab.addEventListener("dblclick", () => rename(note, tab));
+      let tapped = 0; // a double tap or double click renames; phones don't always report a double click, so it's timed here
+      tab.addEventListener("click", e => {
+        if (e.target.closest("input")) return;
+        const twice = e.timeStamp - tapped < 400; tapped = e.timeStamp;
+        if (twice) { tapped = 0; rename(note, tab); }
+        else if (note !== active) select(note, { focus: matchMedia("(hover: hover)").matches || document.documentElement.classList.contains("kb") }); // on a phone, only if the keyboard is already up
+      });
       tab.addEventListener("keydown", e => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(note, { focus: true }); }
         else if (e.key === "F2") { e.preventDefault(); rename(note, tab); }
@@ -124,7 +129,7 @@ export function createScratchpad({ tabsEl, padsEl, countEl, newBtn, onSend, onTi
   // drag a tab sideways to reorder
   function dragToReorder(tab, note) {
     tab.addEventListener("pointerdown", e => {
-      if (e.button !== 0 || e.target.closest(".tab-x, input")) return;
+      if (e.button !== 0 || e.pointerType === "touch" || e.target.closest(".tab-x, input")) return; // a finger scrolls the tabs
       const startX = e.clientX;
       let moving = false;
       const move = ev => {

@@ -6,6 +6,8 @@ import { applyLayout, phoneQuery, isPhone, sendDirection, getExpanded } from "./
 import { togglePop, closePop, isOpen, openNow } from "./popups.js";
 import { reduceMotion, moveLayout, settle, swapIcon, crossFade } from "./motion.js";
 import { createAmbient } from "./ambient.js";
+import { swipeToClose, typingView } from "./phone.js";
+import { createMedia } from "./media.js";
 import { createPlayer } from "./player.js";
 import { createReader, fmtSpeed } from "./highlight.js";
 import { createSpeed } from "./speed.js";
@@ -118,6 +120,7 @@ function sendToPlayback(text) {
   if (!text?.trim()) { scratch.focus(); return; }
   closePop({ focus: false });
   loadText(text);
+  if (isPhone()) document.activeElement?.blur?.(); // put the keyboard away, so you can see it arrive
   if (getExpanded() === "s") toast("Sent to playback"); // playback is tucked away, so say it worked
 }
 
@@ -377,6 +380,9 @@ const arrange = createArrange({ player, onChange: relayout });
 relayout();
 ambient = createAmbient({ isPlaying: () => player.state.playing, openPop: openNow });
 ambient.place({ now: true });
+document.querySelectorAll(".pop").forEach(swipeToClose);
+typingView({ pretend: Number(params.get("keyboard")) || 0, onChange: () => ambient.place() });
+createMedia(player);
 $("themeBtn").addEventListener("click", toggleTheme);
 $("layoutBtn").addEventListener("click", toggleLayoutPop);
 $("playBtn").addEventListener("click", play);

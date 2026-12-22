@@ -24,7 +24,7 @@
   .knob { width: 16px; height: 16px; }
   .times { font-size: 12px; }
   .tab { height: 32px; padding: 0 12px; font-size: 13px; }
-  .pad { padding: 14px 16px; font: 400 15px/1.6 var(--t-font); }
+  .pad { padding: 14px 16px; font: 400 16px/1.55 var(--t-font); }
   .box-foot-row { padding: 9px 16px; font-size: 12px; }
 
   .bar-wrap { justify-self: stretch; }
@@ -76,6 +76,33 @@
 @media (max-width: 767px) {
   /* expanded on the phone: the box fills the screen at the phone sizes */
   #playback.big .read { padding: 14px 16px; font: 400 19px/1.6 var(--t-font); }
-  #scratch.big .pad { padding: 14px 16px; font-size: 15px; }
+  #scratch.big .pad { padding: 14px 16px; font-size: 16px; }
 }
 @media (max-width: 767px) { #binScratch { margin-right: 4px; } }
+
+/* ---------- stage g: made for thumbs ---------- */
+@media (max-width: 767px) {
+  html { overscroll-behavior: none; }
+  .app { overflow: hidden; overflow: clip; } /* the toolbar's glow must not make the page wider or taller than the screen */
+  /* iPhone zooms the page into any text box under 16px, so typing is never smaller than that */
+  .tab-name-input { font-size: 16px; }
+  .pop-bar .pop-card { touch-action: none; } /* swipe down closes it */
+  /* small buttons with a full 44px of touch */
+  .hb, .tab { position: relative; }
+  .hb::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; }
+  .tab-x { position: relative; }
+  .tab-x::after { content: ""; position: absolute; inset: -12px -8px -12px -6px; }
+
+  /* typing: the scratchpad takes the space above the keyboard, the toolbar sits on top of it */
+  html.kb .app { position: fixed; left: 0; right: 0; top: var(--kb-top, 0); height: var(--kb-height); padding-bottom: 8px; }
+  html.kb .work { grid-template: "s" minmax(0, 1fr) "t" auto / minmax(0, 1fr) !important; }
+  html.kb #playback { display: none; }
+}
+button, .tab { touch-action: manipulation; } /* no zoom on a quick double tap */
+.dial, .grip, .bar-grip { touch-action: none; }
+
+/* touch screens leave "hover" switched on after a tap: keep the press, drop the hover */
+@media (hover: none) {
+  .tb:hover { background-image: none !important; }
+  .tb:hover svg, .tb:hover svg * { translate: none !important; rotate: none !important; scale: none !important; animation: none !important; }
+}

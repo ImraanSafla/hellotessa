@@ -41,7 +41,7 @@ export function createPlayer({ speed = 1.5, voice = "Maeve", unlock } = {}) {
     if (nextEngine && (wi === 0 || !playing)) { engine = nextEngine; nextEngine = null; emit("engine"); }
     const my = ticket, s = doc.sentences[si], from = wi;
     const estimate = (s.words.length - from) / (pace.wps * opts.speed);
-    const ahead = doc.sentences.slice(si + 1, si + 3);
+    const ahead = doc.sentences.slice(si + 1, si + 7); // enough in hand to keep going if a locked phone slows us down
     handle = engine.speak(s, from, { speed: opts.speed, voice: opts.voice, estimate, ahead }, {
       onWord(w) { if (my !== ticket) return; wi = w; emit("word"); },
       onDone({ seconds }) {
@@ -52,6 +52,7 @@ export function createPlayer({ speed = 1.5, voice = "Maeve", unlock } = {}) {
         emit("sentence");
         speakHere();
       },
+      onPaused() { if (my === ticket) api.pause(); },
       onError(err) {
         if (my !== ticket) return;
         console.warn("Tessa voice:", err);
