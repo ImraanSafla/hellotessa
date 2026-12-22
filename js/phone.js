@@ -86,19 +86,21 @@ export function holdStill() {
   setInterval(hold, 300); // a safety net: iPhone doesn't always say when it has moved the page
   hold();
 
-  // iPhone pushes the page up for the keyboard. Come back when typing ends, and again while the keyboard slides away
-  let was = typing(), timers = [];
+  // iPhone pushes the page up for the keyboard. Put it back once the keyboard is open, and when typing ends hold it
+  // on every frame while the keyboard slides away. The page's height never changes: Safari would show a strip if it did.
+  let was = typing(), until = 0, opened = 0;
+  const follow = () => { if (typing()) return; hold(); if (performance.now() < until) requestAnimationFrame(follow); };
+  const nudge = () => { // too small to see: makes Safari redraw the page where it really is
+    if (!isPhone() || typing()) return;
+    scrollTo(0, HOME - 1); requestAnimationFrame(() => scrollTo(0, HOME));
+  };
   new MutationObserver(() => {
     const now = typing();
     if (now === was) return;
-    was = now; timers.forEach(clearTimeout); timers = [];
-    if (now) { root.classList.add("short"); return; }
-    hold();
-    timers = [100, 300, 500].map(ms => setTimeout(hold, ms));
-    timers.push(setTimeout(() => {
-      if (isPhone()) { scrollTo(0, HOME - 1); scrollTo(0, HOME); } // too small to see: makes Safari redraw the page where it really is
-      root.classList.remove("short"); hold();
-    }, 700));
+    was = now; clearTimeout(opened);
+    if (now) { opened = setTimeout(() => { if (isPhone() && typing()) scrollTo(0, HOME); }, 500); return; }
+    until = performance.now() + 1200; follow();
+    setTimeout(nudge, 450); setTimeout(nudge, 1000);
   }).observe(root, { attributes: true, attributeFilter: ["class"] });
 
   // a swipe only moves things that can scroll, never the page
