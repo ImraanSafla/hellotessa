@@ -79,7 +79,7 @@ export function createPlayer({ speed = 1.5, voice = "Maeve", unlock } = {}) {
   }
 
   const api = {
-    on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+    on(fn) { listeners.add(fn); },
     get state() { return state(); },
     get empty() { return !doc.sentences.length; },
 

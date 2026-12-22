@@ -7,13 +7,13 @@ let current = null;
 export function isOpen(pop) { return current?.pop === pop; }
 export const openNow = () => current?.pop || null;
 
-export function openPop(pop, button, { onClose } = {}) {
+function openPop(pop, button) {
   if (current) closePop({ focus: false });
   pop.hidden = false;
   pop.classList.remove("closing");
   button.setAttribute("aria-expanded", "true");
   button.classList.add("on");
-  current = { pop, button, onClose };
+  current = { pop, button };
   const visible = el => el && el.getClientRects().length > 0;
   const first = [...pop.querySelectorAll('[aria-checked="true"], button.on, button:not(.pop-x)')].find(visible);
   (first || pop.querySelector("a"))?.focus({ preventScroll: true });
@@ -21,7 +21,7 @@ export function openPop(pop, button, { onClose } = {}) {
 
 export function closePop({ focus = true } = {}) {
   if (!current) return;
-  const { pop, button, onClose } = current;
+  const { pop, button } = current;
   current = null;
   button.setAttribute("aria-expanded", "false");
   button.classList.remove("on");
@@ -30,11 +30,10 @@ export function closePop({ focus = true } = {}) {
     pop.classList.add("closing");
     setTimeout(() => { if (current?.pop !== pop) { pop.hidden = true; pop.classList.remove("closing"); } }, 180);
   }
-  onClose?.();
 }
 
-export function togglePop(pop, button, opts) {
-  isOpen(pop) ? closePop() : openPop(pop, button, opts);
+export function togglePop(pop, button) {
+  isOpen(pop) ? closePop() : openPop(pop, button);
 }
 
 document.addEventListener("pointerdown", e => {

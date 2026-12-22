@@ -39,10 +39,8 @@
 
   .pop-card { padding: 12px; }
   .pointer-up { right: 12px; }
-}
 
-/* phone pop-ups: cards just above the toolbar, pointer to their button, handle bar and close */
-@media (max-width: 767px) {
+  /* phone pop-ups: cards just above the toolbar, pointer to their button, handle bar and close */
   .anchor-bar { flex: 1; min-width: 0; position: static; display: flex; }
   .pop-bar { left: 0; right: 0; translate: none; margin-bottom: 14px; }
   .pop-bar .pop-card { padding: 12px 18px 20px; border-radius: var(--t-r-popup-phone); display: flex; flex-direction: column; gap: 12px; transform-origin: var(--px, 50%) 100%; }
@@ -61,34 +59,29 @@
   .dial { grid-row: 1 / span 4; }
   .sp-now { font-size: 28px; }
   .toast { top: max(16px, env(safe-area-inset-top)); }
-}
 
-@media (max-width: 767px) {
   .vnote { margin-left: 0; font-size: 12px; } /* shorter words here too: see drawVoices() in main.js */
   .mark { gap: 8px; margin-left: 3px; }
   .getv { margin-left: 0; height: 32px; padding: 0 9px 0 8px; gap: 5px; font-size: 12px; }
   .getv svg { width: 15px; height: 15px; }
   .getv::after { content: ""; position: absolute; inset: -6px 0; } /* a full 44px of touch */
-}
-@media (max-width: 379px) { .top-actions { gap: 6px; } } /* the smallest phones: room for the voices button */
 
-@media (max-width: 767px) {
   .anchor-voice { display: contents; } /* on the phone the voice button lives in the header */
   .clean-grid { grid-template-columns: repeat(4, var(--t-size-square)); justify-content: space-between; column-gap: 0; row-gap: 12px; }
   /* a small name under each icon */
   .tog { position: relative; margin-bottom: 20px; }
   .tog-name { position: absolute; top: calc(100% + 6px); left: 50%; translate: -50% 0; white-space: nowrap; color: var(--t-muted); font: 500 12px/1.2 var(--t-font); }
   .auto { height: var(--t-size-square); }
-}
 
-@media (max-width: 767px) {
   /* expanded on the phone: the box fills the screen at the phone sizes */
   #playback.big .read { padding: 14px 16px; font: var(--t-type-read-big-phone); }
   #scratch.big .pad { padding: 14px 16px; font: var(--t-type-read-big-phone); }
-}
-@media (max-width: 767px) { #binScratch { margin-right: 4px; } }
 
-/* ---------- stage g: made for thumbs ---------- */
+  #binScratch { margin-right: 4px; }
+}
+@media (max-width: 379px) { .top-actions { gap: 6px; } } /* the smallest phones: room for the voices button */
+
+/* ---------- made for thumbs ---------- */
 @media (max-width: 767px) {
   html { overscroll-behavior: none; }
 
@@ -98,9 +91,8 @@
   html[data-theme="dark"] { --edge: #0e0e10; }
   html::-webkit-scrollbar { display: none; }
   body { position: relative; isolation: isolate; background: var(--edge); min-height: 0; padding-top: var(--home); height: calc(var(--home) + 100dvh + var(--tail)); overflow-x: clip; }
-  .sheet { display: block; position: absolute; inset: 0; z-index: -1; overflow: clip; background: var(--t-bg); pointer-events: none; }
+  .sheet { display: block; position: absolute; inset: 0; z-index: -1; overflow: clip; background: var(--t-bg); pointer-events: none; will-change: transform; } /* its own layer, so Safari paints all of it, also the part behind the bars */
   .glow { position: absolute; inset: auto; left: 0; right: 0; top: var(--home); height: 100dvh; overflow: visible; z-index: auto; }
-  .sheet { will-change: transform; } /* its own layer, so Safari paints all of it, also the part behind the bars */
   html.moving { overflow: visible; }
   .work > .box.leaving { position: absolute; } /* js/motion.js places it */
   .box-body, .pad, .pads { overscroll-behavior: contain; }

@@ -106,8 +106,6 @@ export function createReader(player, els) {
     if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); player.next(); }
     if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); e.stopPropagation(); player.prev(); }
   });
-
-  return { render };
 }
 
 export const fmtSpeed = s => `${Number(s.toFixed(1))}x`;

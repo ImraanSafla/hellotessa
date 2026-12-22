@@ -7,7 +7,7 @@ const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 export const reduceMotion = () => document.documentElement.classList.contains("rm") || motionQuery.matches;
 
 const SPRING = "cubic-bezier(.2,.9,.25,1.12)";
-const EXPAND = 420; // ms, --t-dur-expand
+const EXPAND = 420; // ms
 
 const $ = id => document.getElementById(id);
 const seen = el => { const r = el.getBoundingClientRect(); return r.width ? r : null; };

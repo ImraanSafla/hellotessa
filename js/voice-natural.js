@@ -166,7 +166,7 @@ function render(s, mode, voice, urgent = false) {
     for (let k3 = starts.length - 1, next = length; k3 >= 0; k3--) starts[k3] = starts[k3] ?? next, next = starts[k3];
     const made = length / ((performance.now() - t0) / 1000);
     quick = quick ? quick * 0.7 + made * 0.3 : made;
-    return { url: wav(r.audio), starts, length, made };
+    return { url: wav(r.audio), starts, length };
   }, urgent);
   clips.set(k, job);
   job.catch(() => clips.delete(k));
@@ -248,7 +248,3 @@ export const naturalVoice = {
     return { stop() { if (stopped) return; stop(); audio.pause(); } };
   },
 };
-
-/** For testing: how fast this device makes speech, and the learnt gain. */
-export const naturalInfo = () => ({ backend: naturalStatus.backend, quick: Math.round(quick), gain: { Maeve: gain.Maeve.v, Russell: gain.Russell.v }, clips: clips.size });
-export const _audio = audio; // for testing

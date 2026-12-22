@@ -30,7 +30,7 @@ try {
 
 <div class="app" id="app">
   <header class="top">
-    <div class="mark"><span class="mark-orb-wrap"><span class="mark-orb" id="orb"></span><svg class="ring" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15"/></svg></span><h1>Tessa</h1><button type="button" class="getv tb" id="getVoices" hidden><span class="getv-fill" aria-hidden="true"></span><span class="getv-down" data-i="get"></span><span id="getVoicesText"></span></button><div class="vnote" id="vnote" hidden></div></div>
+    <div class="mark"><span class="mark-orb-wrap"><span class="mark-orb" id="orb"></span><svg class="ring" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15"/></svg></span><h1>Tessa</h1><button type="button" class="getv tb" id="getVoices" hidden><span class="getv-fill" aria-hidden="true"></span><span data-i="get"></span><span id="getVoicesText"></span></button><div class="vnote" id="vnote" hidden></div></div>
     <div class="top-actions">
       <div class="anchor only-phone" id="headVoice">
         <button type="button" class="hb tb" id="headVoiceBtn" aria-label="Voice: Maeve" aria-haspopup="dialog" aria-expanded="false"><span data-i="maeve"></span></button>
@@ -66,7 +66,7 @@ try {
           <div class="track"><div class="fill" id="fill"><span class="sheen" aria-hidden="true"></span></div></div>
           <div class="knob" id="knob" role="slider" aria-label="Position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"></div>
         </div>
-        <div class="times" id="times"><span id="left"></span><span class="saved" id="saved"></span></div>
+        <div class="times"><span id="left"></span><span class="saved" id="saved"></span></div>
       </div>
     </section>
 
@@ -88,9 +88,9 @@ try {
               <div class="speed-grid">
                 <div class="speed-info"><span class="saves" id="spSaves"></span><span class="read-in" id="spReadIn"></span></div>
                 <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Speed dial" aria-valuemin="0.8" aria-valuemax="3.5" aria-valuenow="1.5">
-                  <span class="dial-fill" id="dialFill"></span>
+                  <span class="dial-fill"></span>
                   <span class="dial-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-                  <span class="dial-knob" id="dialKnob"></span>
+                  <span class="dial-knob"></span>
                 </div>
                 <button type="button" class="sq tb sq-sign" id="spMinus" aria-label="Slower">&minus;</button>
                 <div class="sp-now" id="spNow">1.5x</div>
@@ -120,7 +120,7 @@ try {
           </div>
         </div>
         <span class="sep only-desk" aria-hidden="true"></span>
-        <div class="anchor anchor-bar anchor-clean">
+        <div class="anchor anchor-bar">
           <button type="button" class="b tb" id="cleanBtn" aria-label="Clean" aria-haspopup="dialog" aria-expanded="false" data-tip="Clean" data-key="C"><span data-i="clean"></span></button>
           <div class="pop pop-bar" id="cleanPop" role="dialog" aria-label="Clean" hidden>
             <div class="pop-card">

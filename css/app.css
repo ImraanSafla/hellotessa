@@ -131,7 +131,7 @@ svg { display: block; flex: none; }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* scratchpad */
-.tabs { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; }
+.tabs { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: auto hidden; scrollbar-width: none; }
 .tab {
   flex: none; height: 36px; padding: 0 16px; border: 0; border-radius: var(--t-r-tab);
   background: transparent; color: var(--t-muted); font: 500 15px var(--t-font); white-space: nowrap;
@@ -234,7 +234,7 @@ html.rm *, html.rm *::before, html.rm *::after { animation: none !important; tra
 .reading .halo { animation: tHalo 3.2s ease-in-out infinite; }
 .reading .sheen { animation: tSheen 3s ease-in-out infinite; }
 
-/* ---------- pop-ups from the toolbar (Speed, and later Clean) ---------- */
+/* ---------- pop-ups from the toolbar (Speed, Voice, Clean) ---------- */
 .anchor-bar { flex: none; }
 .pop-bar { left: 50%; bottom: 100%; margin-bottom: 22px; translate: -50% 0; }
 .pop-bar .pop-card { padding: 20px; transform-origin: 50% 100%; animation: popUp var(--t-dur-open) var(--t-spring) both; }
@@ -309,7 +309,6 @@ html.rm *, html.rm *::before, html.rm *::after { animation: none !important; tra
 
 /* ---------- scratchpad notes ---------- */
 .pads { position: relative; overflow: hidden; }
-.tabs { overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 /* more tabs than fit: they fade out at that edge instead of being cut off */
 .tabs { --l: 0px; --r: 0px; }
@@ -332,7 +331,7 @@ html.rm *, html.rm *::before, html.rm *::after { animation: none !important; tra
   border-bottom: 1.5px solid var(--t-accent); min-width: 3ch;
 }
 
-/* ---------- Clean pop-up: three icon toggles, then Auto clean ---------- */
+/* ---------- Clean pop-up: four icon toggles, then Auto clean ---------- */
 .clean-grid { display: grid; grid-template-columns: repeat(4, var(--t-size-square)); gap: var(--t-size-square-gap); }
 .tog { background: var(--t-toggle-off); color: var(--t-toggle-off-ink); border: var(--t-toggle-off-border); }
 .tog svg { width: 24px; height: 24px; }
@@ -358,20 +357,8 @@ html.rm *, html.rm *::before, html.rm *::after { animation: none !important; tra
 .vo { width: 76px; height: 84px; flex-direction: column; gap: 6px; font: 600 13px var(--t-font); }
 .vo svg { width: 30px; height: 30px; stroke-width: 1.6; }
 
-/* ---------- hover moves changed or added after the Figma feedback (motion.css is generated, so they live here) ---------- */
-.tb:hover .i-plus { rotate: none; scale: 1.16; }
-.tb:hover .i-x { rotate: none; }
-.pop-x:hover .i-x, .tab-x:hover .i-x { scale: 1.16; }
+/* ---------- icons under the pointer (the rest is in motion.css) ---------- */
 .tb svg { overflow: visible; } /* moving parts (the bin's lid) can leave the icon's square without being cut off */
-.tb:hover .i-down { translate: 0 2px; }
-.tb:hover .i-sendr { translate: 1.5px -1px; }
-/* less turning: the sun, the moon and the # grow a little instead */
-.tb:hover .i-moon { rotate: none; scale: 1.1; }
-.tb:hover .i-rays { rotate: none; scale: 1.12; }
-.tb:hover .i-slash { rotate: none; }
-.i-b1, .i-b2 { transition: translate .28s var(--t-spring); }
-.tb:hover .i-b1 { translate: -1px 0; }
-.tb:hover .i-b2 { translate: 1px 0; }
 [data-clean="numbers"] svg { transition: scale .28s var(--t-spring); }
 [data-clean="numbers"]:hover svg { scale: 1.12; }
 

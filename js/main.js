@@ -1,11 +1,11 @@
 // Tessa: starts everything and wires the parts together.
 import { VERSION, BUILD, DATE } from "./version.js";
 import { icon } from "./icons-dom.js";
-import { oceanMarble, pauseOceanTurbulence } from "./ocean-marble.js";
+import { oceanMarble } from "./ocean-marble.js";
 import { settings, setSettings } from "./settings.js";
 import { applyLayout, phoneQuery, isPhone, sendDirection, getExpanded } from "./layout.js";
 import { togglePop, closePop, isOpen, openNow } from "./popups.js";
-import { reduceMotion, moveLayout, settle, swapIcon, crossFade } from "./motion.js";
+import { moveLayout, settle, swapIcon, crossFade } from "./motion.js";
 import { createAmbient } from "./ambient.js";
 import { swipeToClose, typingView, holdStill } from "./phone.js";
 import { createMedia } from "./media.js";
@@ -24,7 +24,6 @@ const params = new URLSearchParams(location.search);
 // ---------- test switches (the real system settings work too) ----------
 if (params.get("motion") === "reduce") root.classList.add("rm");
 if (params.get("transparency") === "reduce") root.classList.add("rt");
-const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
 
 let ambient = null; // the living background, started at the end
 
@@ -54,7 +53,6 @@ const sun = window.tessaSun; // js/sun.js: light from sunrise, dark from sunset,
 const currentTheme = () => sun.theme(settings, Date.now());
 function drawMark() {
   $("orb").replaceChildren(oceanMarble(isPhone() ? 28 : 30, { dark: root.dataset.theme === "dark" }));
-  pauseOceanTurbulence(reduceMotion());
 }
 function applyTheme() {
   const t = currentTheme();
@@ -84,7 +82,6 @@ function followSun() {
 systemDark.addEventListener("change", followSun); // only matters for a time zone the list doesn't know
 document.addEventListener("visibilitychange", () => { if (!document.hidden) followSun(); });
 window.addEventListener("pageshow", followSun);
-motionQuery.addEventListener("change", () => pauseOceanTurbulence(reduceMotion()));
 
 // ---------- layout pop-up ----------
 const LAYOUTS = [
@@ -207,7 +204,6 @@ function startNatural({ quiet = false } = {}) {
     drawVoices(null);
     if (focused) $("playBtn").focus({ preventScroll: true }); // the button has gone, so the keyboard moves to the next step
     player.useEngine(naturalVoice);
-    setSettings({ naturalVoice: true });
     if (!quiet) { note("Voices ready", { fade: 2200 }); announce("Voices ready"); }
   }).catch(err => {
     console.warn("Tessa natural voice:", err);
@@ -268,7 +264,7 @@ function loadAndPlay(text) {
 const pasteBox = $("pasteHere");
 function drawPasteBox() { pasteBox.hidden = !(touch() && (player.empty || pasteBox.classList.contains("asking"))); }
 function askPaste() {
-  if (getExpanded() === "s") arrange.expand?.(null);
+  if (getExpanded() === "s") arrange.expand(null);
   pasteBox.classList.add("asking"); drawPasteBox();
   pasteBox.focus({ preventScroll: true });
   announce("Press and hold in the playback box, then tap Paste");

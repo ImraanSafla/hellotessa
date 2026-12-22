@@ -1,7 +1,7 @@
 // Settings remembered on this device only. One key, JSON. Text is never stored.
 const KEY = "tessa.settings.v1";
 
-export const DEFAULTS = Object.freeze({
+const DEFAULTS = Object.freeze({
   layout: "playback-left",      // playback-left, scratch-left, playback-top, scratch-top (stacks by itself when narrow)
   toolbar: "bottom",            // top, middle, bottom, left (desktop only)
   speed: 1.5,
@@ -9,7 +9,6 @@ export const DEFAULTS = Object.freeze({
   theme: "sun",                 // sun: light by day, dark by night. light or dark: picked with the button
   themeUntil: 0,                // when a picked theme hands back to the sun
   clean: { auto: true, emojis: true, links: true, numbers: false, brackets: false }, // auto: the switch for the whole Clean tool
-  naturalVoice: false,          // whether the Phonon download has completed
 });
 
 const LAYOUTS = ["playback-left", "scratch-left", "playback-top", "scratch-top"];
@@ -30,7 +29,6 @@ function clean(raw) {
     theme: ["sun", "light", "dark"].includes(r.theme) ? r.theme : DEFAULTS.theme,
     themeUntil: Number.isFinite(r.themeUntil) ? r.themeUntil : 0,
     clean: { auto: any && bool(c.auto, DEFAULTS.clean.auto), ...picks }, // nothing picked: the switch goes off by itself
-    naturalVoice: bool(r.naturalVoice, DEFAULTS.naturalVoice),
   };
 }
 
@@ -40,11 +38,7 @@ function read() {
 
 export const settings = read();
 
-const listeners = new Set();
-export function onSettings(fn) { listeners.add(fn); return () => listeners.delete(fn); }
-
 export function setSettings(patch) {
   Object.assign(settings, clean({ ...settings, ...patch }));
   try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* private mode or full: keep working */ }
-  listeners.forEach(fn => fn(settings, patch));
 }

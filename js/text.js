@@ -30,7 +30,7 @@ function splitSentences(text) {
 
 /**
  * parse(text) gives:
- *   { text, paragraphs: [[sentenceIndex...]], sentences: [{ i, p, start, end, text, words: [{ i, start, end, text }] }], words: total }
+ *   { text, paragraphs: [[sentenceIndex...]], sentences: [{ i, first, start, end, text, words: [{ start, end, text }] }], words: total }
  * start and end are character positions in the original text.
  */
 export function parse(text) {
@@ -48,10 +48,10 @@ export function parse(text) {
       const wordRe = /\S+/g;
       let w;
       while ((w = wordRe.exec(chunk))) {
-        words.push({ i: words.length, start: base + a + w.index, end: base + a + w.index + w[0].length, text: w[0] });
+        words.push({ start: base + a + w.index, end: base + a + w.index + w[0].length, text: w[0] });
       }
       const start = words[0].start, end = words[words.length - 1].end;
-      const s = { i: sentences.length, p: paragraphs.length, start, end, text: text.slice(start, end), words, first: wordCount };
+      const s = { i: sentences.length, start, end, text: text.slice(start, end), words, first: wordCount };
       wordCount += words.length;
       sentences.push(s);
       para.push(s.i);

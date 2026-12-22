@@ -24,9 +24,7 @@ let voices = [];
 function refresh() { voices = synth ? synth.getVoices() : []; }
 if (synth) { refresh(); synth.addEventListener?.("voiceschanged", refresh); }
 
-export const deviceVoiceAvailable = () => !!synth;
-
-export function pickVoice(name) {
+function pickVoice(name) {
   if (!voices.length) refresh();
   const want = LIKE[name] || LIKE.Maeve;
   const score = v => {
@@ -89,7 +87,7 @@ export function speak(s, from, opts, cb) {
     if (stopped) return;
     stopped = true; live = null;
     if (!started) { cb.onError?.(new Error("The device voice ended without starting.")); return; } // never race through the text in silence
-    cb.onDone({ seconds: started ? (performance.now() - started) / 1000 : 0 });
+    cb.onDone({ seconds: (performance.now() - started) / 1000 });
   };
   u.onerror = e => {
     cancelAnimationFrame(timer);
