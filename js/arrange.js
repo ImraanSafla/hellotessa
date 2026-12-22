@@ -186,7 +186,7 @@ export function createArrange({ player, onChange }) {
     }
   }
   function drawSideProgress(st) {
-    if (getExpanded() !== "s") return;
+    if (getExpanded() !== "s") { $("sideLeft").textContent = ""; return; } // the time belongs to playback, not the scratchpad's tab
     const share = st.doc.words ? st.position / st.doc.words : 0;
     $("sideFill").style.height = `${(share * 100).toFixed(1)}%`;
     $("sideLeft").textContent = st.doc.words ? `${clock(st.left)} left` : "";

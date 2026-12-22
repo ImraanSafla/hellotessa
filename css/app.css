@@ -405,8 +405,7 @@ body.dragging-bar .work > .box, body.dragging-bar #barWrap { visibility: hidden;
 /* ---------- expand: one box fills the space, the other becomes a floating side tab ---------- */
 .work[data-expand="p"] #scratch, .work[data-expand="s"] #playback { display: none; }
 #playback.big .read { padding: 30px 44px; font: var(--t-type-read-big); }
-#playback.big .read > * { max-width: 760px; }
-#scratch.big .pad { padding: 30px 44px; font-size: 20px; }
+#scratch.big .pad { padding: 30px 44px; font: var(--t-type-read-big); }
 .sidetab {
   position: fixed; right: 24px; top: 94px; z-index: 5; width: 58px; height: 196px; padding: 0;
   display: flex; gap: 10px; align-items: center; justify-content: center;

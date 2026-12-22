@@ -57,7 +57,8 @@
   --t-font: -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif;
   --t-type-read: 400 17px/1.6 var(--t-font);         /* playback text, desktop: the same as the scratchpad */
   --t-type-read-phone: 400 17px/1.6 var(--t-font);
-  --t-type-read-big: 400 28px/1.65 var(--t-font);    /* playback expanded */
+  --t-type-read-big: 400 20px/1.6 var(--t-font);     /* both boxes, expanded */
+  --t-type-read-big-phone: 400 19px/1.6 var(--t-font);
   --t-type-scratch: 400 17px/1.6 var(--t-font);      /* scratchpad, desktop (20px expanded, 15px phone) */
   --t-type-label: 600 15px var(--t-font);            /* box and tab labels */
   --t-type-small: 500 14px var(--t-font);            /* time left, word count; use tabular figures */
