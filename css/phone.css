@@ -15,7 +15,8 @@
   .work { gap: 10px; }
   .box-head { height: 44px; padding: 0 2px 0 16px; font: 600 14px var(--t-font); }
   .grip { display: none; }
-  #scratch .box-head { padding: 0 2px 0 6px; gap: 2px; }
+  #scratch .box-head { padding: 0 2px 0 16px; gap: 2px; }
+  .paste-here { top: 44px; padding: 14px 16px; font: var(--t-type-read-phone); }
   .ib svg { width: 18px; height: 18px; }
   .read { padding: 14px 16px; font: var(--t-type-read-phone); }
   .empty svg { width: 20px; height: 20px; }
@@ -32,6 +33,7 @@
   .bar { gap: 6px; padding: 8px; border-radius: var(--t-r-toolbar-phone); }
   .b, .b.pp, .b.play, .b.speed { flex: 1; min-width: 0; width: auto; height: var(--t-size-phone-button); border-radius: var(--t-r-primary); }
   .b svg, .b.pp svg, .b.play svg { width: 26px; height: 26px; }
+  .b:not(.pp, .play, .on) { background: var(--t-button); } /* a soft tile behind every button, so the gaps look even */
   .only-desk { display: none !important; }
   .only-phone { display: flex !important; }
 
@@ -73,6 +75,9 @@
   .anchor-voice { display: contents; } /* on the phone the voice button lives in the header */
   .clean-grid { grid-template-columns: repeat(4, var(--t-size-square)); justify-content: space-between; column-gap: 0; row-gap: 12px; }
   .clean-grid .spacer { display: block; }
+  /* a small name under each icon */
+  .tog { position: relative; margin-bottom: 20px; }
+  .tog-name { position: absolute; top: calc(100% + 6px); left: 50%; translate: -50% 0; white-space: nowrap; color: var(--t-muted); font: 500 12px/1.2 var(--t-font); }
   .auto { height: var(--t-size-square); }
 }
 

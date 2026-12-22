@@ -62,7 +62,8 @@ svg { display: block; flex: none; }
 }
 #scratch .box-head { gap: 4px; }
 #binScratch { margin-right: 2px; } /* lines up with the bin in the playback box */
-#scratch .grip { margin-right: 6px; }
+#scratch .grip { margin-right: 2px; } /* the label sits exactly where "Playback" does in its box */
+#scratch .box-label { margin-right: 6px; }
 .box-label { margin: 0; font: inherit; }
 .grow { flex: 1; }
 .grip { display: flex; color: var(--t-faint); cursor: grab; }
@@ -90,6 +91,18 @@ svg { display: block; flex: none; }
 .track { position: absolute; inset: 0; border-radius: 6px; background: var(--t-track); }
 .fill { position: relative; overflow: hidden; width: 0; height: 100%; border-radius: 6px; background: var(--t-fill); }
 .sheen { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,255,255,0), var(--t-sheen), rgba(255,255,255,0)) no-repeat; background-size: 40% 100%; background-position: -80% 0; }
+/* nothing to read: the progress bar and times fade away, and back when there is */
+#playback { position: relative; }
+#playback .box-foot { transition: opacity .35s ease, visibility 0s; }
+#playback.is-empty .box-foot { opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s; }
+/* touch screens: the empty playback box is a real place to press and hold, then Paste. Invisible until it's needed */
+.paste-here {
+  position: absolute; inset: 50px 0 0; z-index: 2; width: 100%; height: auto; margin: 0; padding: 22px 28px; border: 0; border-radius: 0; resize: none; outline: none;
+  background: transparent; color: transparent; caret-color: transparent; font: var(--t-type-read);
+}
+.paste-here::placeholder { color: transparent; }
+.paste-here.asking { background: var(--t-popup); box-shadow: inset 0 0 0 2px var(--t-accent); caret-color: var(--t-accent); border-radius: 0 0 var(--t-r-box) var(--t-r-box); }
+.paste-here.asking::placeholder { color: var(--t-ink); opacity: 1; }
 .knob {
   position: absolute; left: 0; top: 50%; width: 18px; height: 18px; border-radius: 50%; background: var(--t-knob);
   transform: translate(-50%, -50%); box-shadow: 0 1px 4px rgba(0,0,0,.28), 0 0 0 .5px rgba(0,0,0,.08);
@@ -98,10 +111,8 @@ svg { display: block; flex: none; }
 .saved { color: var(--t-accent); font-weight: 700; }
 .box-foot-row { flex-direction: row; justify-content: space-between; padding: 12px 28px; font: var(--t-type-small); color: var(--t-muted); }
 .num { font-variant-numeric: tabular-nums; }
-/* version and build, in the middle whatever the word count does; opens the About card */
-.box-foot-row > :first-child, .box-foot-row > .num { flex: 1; }
-.box-foot-row > .num { text-align: right; }
-.ver { position: relative; flex: none; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+/* the version, whose last number is the build; opens the About card */
+.ver { position: relative; flex: none; margin-left: -8px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
 .ver::after { content: ""; position: absolute; inset: -13px 0; }
 .ver:hover, .ver.on { color: var(--t-ink); }
 

@@ -60,6 +60,7 @@ try {
       <div class="box-body read" id="read" role="region" tabindex="0" aria-label="Text being read">
         <p class="empty" id="readEmpty"><span data-i="paste"></span>Paste something and press play</p>
       </div>
+      <textarea class="paste-here" id="pasteHere" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Press and hold to paste" placeholder="Press and hold here, then tap Paste" hidden></textarea>
       <div class="box-foot">
         <div class="progress" id="progress">
           <div class="track"><div class="fill" id="fill"><span class="sheen" aria-hidden="true"></span></div></div>
@@ -126,9 +127,9 @@ try {
               <div class="pop-top only-phone"><span class="handle" aria-hidden="true"></span><button type="button" class="pop-x tb" data-close aria-label="Close"><span data-i="close"></span></button></div>
               <div class="clean-grid">
                 <span class="spacer" aria-hidden="true"></span>
-                <button type="button" class="sq tog tb" data-clean="emojis" aria-label="Emojis" aria-pressed="false" data-tip="Emojis"><span data-i="emoji"></span></button>
-                <button type="button" class="sq tog tb" data-clean="links" aria-label="Links" aria-pressed="false" data-tip="Links"><span data-i="link"></span></button>
-                <button type="button" class="sq tog tb" data-clean="numbers" aria-label="Long numbers" aria-pressed="false" data-tip="Long numbers"><span data-i="num"></span></button>
+                <button type="button" class="sq tog tb" data-clean="emojis" aria-label="Emojis" aria-pressed="false" data-tip="Emojis"><span data-i="emoji"></span><span class="tog-name only-phone" aria-hidden="true">Emojis</span></button>
+                <button type="button" class="sq tog tb" data-clean="links" aria-label="Links" aria-pressed="false" data-tip="Links"><span data-i="link"></span><span class="tog-name only-phone" aria-hidden="true">Links</span></button>
+                <button type="button" class="sq tog tb" data-clean="numbers" aria-label="Long numbers" aria-pressed="false" data-tip="Long numbers"><span data-i="num"></span><span class="tog-name only-phone" aria-hidden="true">Numbers</span></button>
                 <button type="button" class="auto tb" id="autoClean" role="switch" aria-checked="true"><span>Auto clean</span><span class="switch" aria-hidden="true"></span></button>
               </div>
               <span class="pointer pointer-bar" aria-hidden="true"></span>
@@ -141,14 +142,15 @@ try {
     <section class="box" id="scratch" aria-label="Scratchpad">
       <div class="box-head">
         <button type="button" class="grip" data-swap="scratch" aria-label="Swap the boxes" data-tip="Click to swap, drag to move" data-i="grip"></button>
-        <div class="tabs" id="tabs" role="tablist" aria-label="Notes"></div>
-        <button type="button" class="ib tb" id="newTab" aria-label="New tab" data-tip="New tab"><span data-i="plus"></span></button>
+        <h2 class="box-label">Scratchpad</h2>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Texts"></div>
+        <button type="button" class="ib tb" id="newTab" aria-label="New text" data-tip="New text"><span data-i="plus"></span></button>
         <span class="grow"></span>
-        <button type="button" class="ib tb" id="binScratch" aria-label="Clear this note" data-tip="Clear this note"><span data-i="bin"></span></button>
+        <button type="button" class="ib tb" id="binScratch" aria-label="Clear this text" data-tip="Clear this text"><span data-i="bin"></span></button>
         <button type="button" class="ib tb" data-expand="scratch" aria-label="Expand scratchpad" data-tip="Expand scratchpad"><span data-i="expand"></span></button>
       </div>
       <div class="box-body pads" id="pads"></div>
-      <div class="box-foot box-foot-row"><span>Scratchpad</span><button type="button" class="ver" id="verBtn" aria-haspopup="dialog" aria-expanded="false"></button><span class="num" id="count">0 words</span></div>
+      <div class="box-foot box-foot-row"><button type="button" class="ver" id="verBtn" aria-haspopup="dialog" aria-expanded="false"></button><span class="num" id="count">0 words</span></div>
     </section>
   </main>
 </div>

@@ -119,7 +119,7 @@ function drawSend() {
 const scratch = createScratchpad({
   tabsEl: $("tabs"), padsEl: $("pads"), countEl: $("count"), newBtn: $("newTab"),
   onSend: text => sendToPlayback(text),
-  onTip: (el, text) => { announce("This note has text. Press Delete again to close it."); el.dataset.tip = text; showTip(el); clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, 2500); },
+  onTip: (el, text) => { announce("This text will be lost. Press Delete again to close it."); el.dataset.tip = text; showTip(el); clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, 2500); },
 });
 // the most recently edited note replaces the playback text and waits there: reading starts only when you press play
 function sendToPlayback(text) {
@@ -217,16 +217,25 @@ function play() {
 }
 
 // Paste & Play: reads the clipboard into the playback box and starts at once, tidied by Clean's rules.
+// iPhone shows its own small Paste bubble that has to be tapped too. Touching anything else counts as a no, so then the
+// playback box itself becomes the place to paste.
+const touch = () => isPhone() || matchMedia("(hover: none)").matches;
+let pasteTry = 0;
 async function pasteAndPlay() {
+  const mine = ++pasteTry;
   let text = "";
   try {
     if (!navigator.clipboard?.readText) throw new Error("no clipboard");
-    text = await navigator.clipboard.readText();
+    const reading = navigator.clipboard.readText();
+    unlockAudio(); // inside the tap, so the voice may start once the text arrives
+    text = await reading;
   } catch {
-    toast("Your browser blocked pasting. Paste into the box instead.", 3200);
-    $("read").focus();
+    if (mine !== pasteTry) return; // tapped again meanwhile: that tap has its own bubble
+    if (touch()) askPaste();
+    else { toast(`Your browser blocked that. Press ${isMac ? "⌘V" : "Ctrl+V"} to paste instead.`, 3200); $("read").focus(); }
     return;
   }
+  if (mine !== pasteTry) return;
   if (!text.trim()) { toast("Nothing to paste."); return; }
   loadAndPlay(text);
 }
@@ -239,6 +248,27 @@ function loadAndPlay(text) {
   loadText(text);
   player.play();
 }
+// the press-and-hold place: always there (unseen) while playback is empty, and shown over any text when the button couldn't paste
+const pasteBox = $("pasteHere");
+function drawPasteBox() { pasteBox.hidden = !(touch() && (player.empty || pasteBox.classList.contains("asking"))); }
+function askPaste() {
+  if (getExpanded() === "s") arrange.expand?.(null);
+  pasteBox.classList.add("asking"); drawPasteBox();
+  pasteBox.focus({ preventScroll: true });
+  announce("Press and hold in the playback box, then tap Paste");
+}
+function takePaste(text) {
+  pasteBox.value = ""; pasteBox.classList.remove("asking"); pasteBox.blur(); drawPasteBox();
+  text.trim() ? loadAndPlay(text) : toast("Nothing to paste.");
+}
+pasteBox.addEventListener("paste", e => { e.preventDefault(); takePaste(e.clipboardData?.getData("text/plain") || ""); });
+pasteBox.addEventListener("input", () => { if (pasteBox.value.trim()) takePaste(pasteBox.value); }); // in case the text arrives without a paste event
+const doneAsking = () => { if (pasteBox.classList.contains("asking")) { pasteBox.classList.remove("asking"); pasteBox.blur(); drawPasteBox(); } };
+pasteBox.addEventListener("blur", doneAsking);
+pasteBox.addEventListener("keydown", e => { if (e.key === "Escape") doneAsking(); });
+document.addEventListener("pointerdown", e => { if (e.target !== pasteBox) doneAsking(); }); // iPhone doesn't always leave a field when you tap elsewhere
+player.on((st, why) => { if (why === "word") return; $("playback").classList.toggle("is-empty", player.empty); drawPasteBox(); });
+
 // Clean changed: redo the text in the playback box and carry on from about the same place
 function reclean() {
   const next = tidy(source);
@@ -307,6 +337,7 @@ function setVoice(v) {
 }
 function swapVoice() {
   setVoice(settings.voice === "Maeve" ? "Russell" : "Maeve");
+  sayHello(settings.voice);
   if (!isOpen($("voicePop"))) toast(settings.voice);
 }
 function drawVoice() {
@@ -321,7 +352,18 @@ function drawVoice() {
     b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on));
   });
 }
-document.querySelectorAll("[data-voice]").forEach(b => b.addEventListener("click", () => setVoice(b.dataset.voice)));
+// Each voice says hello when it's picked (tapping the one you have plays it again). Small recordings of the real voices,
+// so they work before the download. While Tessa is reading, the text itself changes voice instead.
+const hello = new Audio();
+hello.preload = "none";
+function sayHello(v) {
+  if (player.state.playing) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* optional */ }
+  hello.src = `voice/hello/${v.toLowerCase()}.m4a`;
+  hello.play().catch(() => { /* a missing hello is no loss */ });
+}
+player.on((st, why) => { if (st.playing && !hello.paused) hello.pause(); });
+document.querySelectorAll("[data-voice]").forEach(b => b.addEventListener("click", () => { setVoice(b.dataset.voice); sayHello(b.dataset.voice); }));
 function toggleVoicePop() {
   togglePop($("voicePop"), isPhone() ? $("headVoiceBtn") : $("voiceBtn"));
 }
@@ -341,10 +383,10 @@ function toggleSpeedPop() {
 }
 
 // ---------- version and About ----------
-$("verBtn").textContent = `v${VERSION} · build ${BUILD}`;
-$("verBtn").setAttribute("aria-label", `v${VERSION} · build ${BUILD}, about Tessa`);
-$("aboutTitle").textContent = `Tessa ${VERSION}`;
-$("aboutBuild").textContent = `Build ${BUILD}, ${DATE}`;
+$("verBtn").textContent = `v${VERSION}.${BUILD}`;
+$("verBtn").setAttribute("aria-label", `v${VERSION}.${BUILD}, about Tessa`);
+$("aboutTitle").textContent = `Tessa ${VERSION}.${BUILD}`;
+$("aboutBuild").textContent = DATE;
 function toggleAbout() {
   const pop = $("aboutPop"), btn = $("verBtn");
   togglePop(pop, btn);

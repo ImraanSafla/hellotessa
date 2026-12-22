@@ -1,5 +1,5 @@
-// Shown in the scratchpad's bottom strip and the About card. Written by preview-tools/stamp.sh just before each commit:
-// VERSION goes up by hand (last number for tweaks, middle number for new features), BUILD counts every commit.
-export const VERSION = "3.1.0";
-export const BUILD = 22;
+// Shown at the bottom left of the scratchpad and the About card. Written by preview-tools/stamp.sh just before each commit:
+// One number, like 3.2.23: VERSION goes up by hand for new features, and BUILD, the last number, counts every commit.
+export const VERSION = "3.2";
+export const BUILD = 23;
 export const DATE = "22 December 2026";

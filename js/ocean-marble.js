@@ -5,6 +5,8 @@
 
 const EN = 1.15; // pace: a touch livelier than Ocean
 const SOFT = "radial-gradient(circle closest-side,transparent 48%,rgba(0,0,0,.5) 74%,#000 92%,#000 100%)";
+// Safari lets moving layers leak past rounded corners, showing a square edge; a mask holds them in
+const ROUND = "radial-gradient(circle closest-side,#000 calc(100% - .5px),transparent 100%)";
 const ring = (a, b) => `radial-gradient(circle closest-side,transparent ${a}%,#000 ${a + 2}%,#000 ${b - 2}%,transparent ${b}%)`;
 
 // seeded random, so the bubbles sit in the same places every time
@@ -90,6 +92,6 @@ export function oceanMarble(S, { dark = false, small = S < 64, seed = 4 } = {}) 
   el.className = "ocean-marble";
   el.setAttribute("aria-hidden", "true");
   el.style.cssText = `flex:none;position:relative;display:block;width:${S}px;height:${S}px;border-radius:50%;box-shadow:0 ${r(.08)}px ${r(.32)}px ${halo}${rim}`;
-  el.innerHTML = `<span style="position:absolute;inset:0;border-radius:50%;overflow:hidden;isolation:isolate">${body}${liquid}${bubbles}${edge}</span>`;
+  el.innerHTML = `<span style="position:absolute;inset:0;border-radius:50%;overflow:hidden;isolation:isolate;-webkit-mask:${ROUND};mask:${ROUND}">${body}${liquid}${bubbles}${edge}</span>`;
   return el;
 }
