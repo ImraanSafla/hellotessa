@@ -10,8 +10,8 @@ export function createScratchpad({ tabsEl, padsEl, countEl, newBtn, onSend, onTi
   function nextName() {
     const used = new Set(notes.map(n => n.name));
     let i = 1;
-    while (used.has(`Text ${i}`)) i++;
-    return `Text ${i}`;
+    while (used.has(`Pad ${i}`)) i++;
+    return `Pad ${i}`;
   }
 
   function add({ name, text = "", focus = true } = {}) {
@@ -55,7 +55,7 @@ export function createScratchpad({ tabsEl, padsEl, countEl, newBtn, onSend, onTi
     const i = notes.indexOf(note);
     if (i < 0) return;
     if (notes.length === 1) { // the last note just empties
-      note.ta.value = ""; note.name = "Text 1"; note.edited = 0; note.ta.setAttribute("aria-label", note.name);
+      note.ta.value = ""; note.name = "Pad 1"; note.edited = 0; note.ta.setAttribute("aria-label", note.name);
       draw(); count(); return;
     }
     notes.splice(i, 1);
@@ -67,7 +67,7 @@ export function createScratchpad({ tabsEl, padsEl, countEl, newBtn, onSend, onTi
 
   function rename(note, tab) {
     const input = document.createElement("input");
-    input.className = "tab-name-input"; input.value = note.name; input.setAttribute("aria-label", "Text name");
+    input.className = "tab-name-input"; input.value = note.name; input.setAttribute("aria-label", "Pad name");
     input.size = Math.max(4, note.name.length);
     const nameEl = tab.querySelector(".tab-name");
     nameEl.replaceWith(input);
