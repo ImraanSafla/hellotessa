@@ -59,7 +59,7 @@ export function typingView({ pretend = 0, onChange } = {}) {
     const now = isPhone() && writing() && full - height > 150;
     if (now) {
       root.style.setProperty("--kb-height", `${Math.round(height)}px`);
-      root.style.setProperty("--kb-top", `${Math.round(vv.offsetTop)}px`);
+      root.style.setProperty("--kb-top", `${Math.round(vv.pageTop)}px`);
     }
     if (now === open) return;
     open = now;
@@ -70,6 +70,7 @@ export function typingView({ pretend = 0, onChange } = {}) {
   const soon = () => { clearTimeout(t); t = setTimeout(look, 60); }; // moving from one box to another isn't closing the keyboard
   vv.addEventListener("resize", look);
   vv.addEventListener("scroll", look);
+  addEventListener("scroll", look, { passive: true });
   document.addEventListener("focusin", soon);
   document.addEventListener("focusout", soon);
   phoneQuery.addEventListener("change", look);

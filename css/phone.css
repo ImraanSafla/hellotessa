@@ -100,6 +100,9 @@
   body { position: relative; isolation: isolate; background: var(--edge); min-height: 0; padding-top: var(--home); height: calc(var(--home) + 100dvh + var(--tail)); overflow-x: clip; }
   .sheet { display: block; position: absolute; inset: 0; z-index: -1; overflow: clip; background: var(--t-bg); pointer-events: none; }
   .glow { position: absolute; inset: auto; left: 0; right: 0; top: var(--home); height: 100dvh; overflow: visible; z-index: auto; }
+  .sheet { will-change: transform; } /* its own layer, so Safari paints all of it, also the part behind the bars */
+  html.moving { overflow: visible; }
+  .work > .box.leaving { position: absolute; } /* js/motion.js places it */
   .box-body, .pad, .pads { overscroll-behavior: contain; }
 
   .app { overflow-x: clip; } /* the toolbar's glow must not make the page wider than the screen; below, it carries on under Safari's bar */
@@ -113,7 +116,7 @@
   .tab-x::after { content: ""; position: absolute; inset: -12px -8px -12px -6px; }
 
   /* typing: the scratchpad takes the space above the keyboard, the toolbar sits on top of it */
-  html.kb .app { position: fixed; left: 0; right: 0; top: var(--kb-top, 0); height: var(--kb-height); padding-bottom: 8px; }
+  html.kb .app { position: absolute; left: 0; right: 0; top: var(--kb-top, 0); height: var(--kb-height); padding-bottom: 8px; } /* measured down the page, not pinned: see edge to edge above */
   html.kb .work { grid-template: "s" minmax(0, 1fr) "t" auto / minmax(0, 1fr) !important; }
   html.kb #playback { display: none; }
 }

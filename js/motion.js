@@ -92,7 +92,9 @@ function shift(el, b, a, { top, retype }) {
 // A box that goes: it shrinks into the side tab (or just fades, on the phone).
 function leave(el, b, to) {
   el.classList.add("leaving");
-  Object.assign(el.style, { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px` });
+  // on a computer it is pinned to the screen; on a phone nothing may be (see edge to edge in phone.css), so it is placed within the app
+  const o = getComputedStyle(el).position === "absolute" && el.offsetParent ? el.offsetParent.getBoundingClientRect() : { left: 0, top: 0 };
+  Object.assign(el.style, { left: `${b.left - o.left}px`, top: `${b.top - o.top}px`, width: `${b.width}px`, height: `${b.height}px` });
   undo.push(() => { el.classList.remove("leaving"); el.style.left = el.style.top = el.style.width = el.style.height = ""; });
   if (to) {
     const p = mid(b), q = mid(to);
