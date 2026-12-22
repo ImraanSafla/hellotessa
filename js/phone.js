@@ -74,3 +74,41 @@ export function typingView({ pretend = 0, onChange } = {}) {
   document.addEventListener("focusout", soon);
   phoneQuery.addEventListener("change", look);
 }
+
+// ---------- edge to edge: the page is taller than the screen, so Safari can show the background behind its bars. This holds it still ----------
+const HOME = 120; // same as --home in phone.css, and the first scroll in index.html
+export function holdStill() {
+  const root = document.documentElement, typing = () => root.classList.contains("kb");
+  const hold = () => { if (isPhone() && !typing() && Math.abs(scrollY - HOME) > .5) scrollTo(0, HOME); };
+  for (const e of ["scroll", "resize", "load", "pageshow", "touchend", "touchcancel", "focusout"]) addEventListener(e, hold, { passive: true });
+  window.visualViewport?.addEventListener("resize", () => setTimeout(hold, 80));
+  phoneQuery.addEventListener("change", hold);
+  setInterval(hold, 300); // a safety net: iPhone doesn't always say when it has moved the page
+  hold();
+
+  // iPhone pushes the page up for the keyboard. Come back when typing ends, and again while the keyboard slides away
+  let was = typing(), timers = [];
+  new MutationObserver(() => {
+    const now = typing();
+    if (now === was) return;
+    was = now; timers.forEach(clearTimeout); timers = [];
+    if (now) { root.classList.add("short"); return; }
+    hold();
+    timers = [100, 300, 500].map(ms => setTimeout(hold, ms));
+    timers.push(setTimeout(() => {
+      if (isPhone()) { scrollTo(0, HOME - 1); scrollTo(0, HOME); } // too small to see: makes Safari redraw the page where it really is
+      root.classList.remove("short"); hold();
+    }, 700));
+  }).observe(root, { attributes: true, attributeFilter: ["class"] });
+
+  // a swipe only moves things that can scroll, never the page
+  const scrolls = el => {
+    for (; el && el !== document.body && el.nodeType === 1; el = el.parentElement) {
+      const c = getComputedStyle(el);
+      if (/auto|scroll/.test(c.overflowY) && el.scrollHeight > el.clientHeight + 1) return true;
+      if (/auto|scroll/.test(c.overflowX) && el.scrollWidth > el.clientWidth + 1) return true;
+    }
+    return false;
+  };
+  addEventListener("touchmove", e => { if (isPhone() && e.touches.length === 1 && e.cancelable && !scrolls(e.target)) e.preventDefault(); }, { passive: false });
+}

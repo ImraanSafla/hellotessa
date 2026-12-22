@@ -91,7 +91,20 @@
 /* ---------- stage g: made for thumbs ---------- */
 @media (max-width: 767px) {
   html { overscroll-behavior: none; }
-  .app { overflow: hidden; overflow: clip; } /* the toolbar's glow must not make the page wider or taller than the screen */
+
+  /* edge to edge: Safari only shows a page behind its bars if there is page there and nothing is pinned to the screen.
+     So the background runs on 120px above the app and 160px below it, and js/phone.js holds the page still in between.
+     While typing the part below goes away ("short"), so the page can't be left pushed up when the keyboard closes. */
+  html { --edge: #f2f2f0; --home: 120px; --tail: 160px; background: var(--edge); scrollbar-width: none; }
+  html[data-theme="dark"] { --edge: #0e0e10; }
+  html.short { --tail: 0px; }
+  html::-webkit-scrollbar { display: none; }
+  body { position: relative; isolation: isolate; background: var(--edge); min-height: 0; padding-top: var(--home); height: calc(var(--home) + 100dvh + var(--tail)); overflow-x: clip; }
+  .sheet { display: block; position: absolute; inset: 0; z-index: -1; overflow: clip; background: var(--t-bg); pointer-events: none; }
+  .glow { position: absolute; inset: auto; left: 0; right: 0; top: var(--home); height: 100dvh; overflow: visible; z-index: auto; }
+  .box-body, .pad, .pads { overscroll-behavior: contain; }
+
+  .app { overflow-x: clip; } /* the toolbar's glow must not make the page wider than the screen; below, it carries on under Safari's bar */
   /* iPhone zooms the page into any text box under 16px, so typing is never smaller than that */
   .tab-name-input { font-size: 16px; }
   .pop-bar .pop-card { touch-action: none; } /* swipe down closes it */

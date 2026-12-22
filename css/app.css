@@ -23,6 +23,7 @@ svg { display: block; flex: none; }
 @media (max-width: 1099px) { .app { width: 83.333vw; } }
 
 /* ---------- living background: js/ambient.js moves its centre; the slow ease is here ---------- */
+.sheet { display: contents; } /* on a phone this carries the background: see phone.css */
 .glow { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .glow-move { position: absolute; left: 0; top: 0; transform: translate(50vw, 36vh); transition: transform 6s cubic-bezier(.45,.05,.25,1); }
 .glow span { position: absolute; border-radius: 50%; }

@@ -26,7 +26,7 @@ try {
 <link rel="stylesheet" href="css/phone.css">
 </head>
 <body>
-<div class="glow" aria-hidden="true"><div class="glow-move" id="glow"><span class="glow-a t-drift"></span><span class="glow-b t-drift2"></span></div></div>
+<div class="sheet" aria-hidden="true"><div class="glow" aria-hidden="true"><div class="glow-move" id="glow"><span class="glow-a t-drift"></span><span class="glow-b t-drift2"></span></div></div></div>
 
 <div class="app" id="app">
   <header class="top">
@@ -171,6 +171,11 @@ try {
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <div class="sr" id="live" role="status"></div>
 
+<script>
+// On a phone the background runs on behind Safari's bars, so the page starts a little way down (js/phone.js keeps it there).
+try { history.scrollRestoration = "manual"; } catch (e) { /* old browser */ }
+if (matchMedia("(max-width: 767px)").matches) scrollTo(0, 120);
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
