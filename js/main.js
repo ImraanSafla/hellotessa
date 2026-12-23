@@ -349,7 +349,6 @@ function setVoice(v) {
 }
 function swapVoice() {
   setVoice(settings.voice === "Maeve" ? "Russell" : "Maeve");
-  sayHello(settings.voice);
   if (!isOpen($("voicePop"))) toast(settings.voice);
 }
 function drawVoice() {
@@ -364,18 +363,7 @@ function drawVoice() {
     b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on));
   });
 }
-// Each voice says hello when it's picked (tapping the one you have plays it again). Small recordings of the real voices,
-// so they work before the download. While Tessa is reading, the text itself changes voice instead.
-const hello = new Audio();
-hello.preload = "none";
-function sayHello(v) {
-  if (player.state.playing) return;
-  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* optional */ }
-  hello.src = `voice/hello/${v.toLowerCase()}.m4a`;
-  hello.play().catch(() => { /* a missing hello is no loss */ });
-}
-player.on((st, why) => { if (st.playing && !hello.paused) hello.pause(); });
-document.querySelectorAll("[data-voice]").forEach(b => b.addEventListener("click", () => { setVoice(b.dataset.voice); sayHello(b.dataset.voice); }));
+document.querySelectorAll("[data-voice]").forEach(b => b.addEventListener("click", () => setVoice(b.dataset.voice)));
 function toggleVoicePop() {
   togglePop($("voicePop"), isPhone() ? $("headVoiceBtn") : $("voiceBtn"));
 }

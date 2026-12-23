@@ -1,0 +1,47 @@
+/* The loading skeleton. The real boxes and toolbar are already in their places; soft tiles stand in for everything the
+   scripts still have to draw (icons, logo, tabs, text). index.html adds html.boot before the first paint and swaps it for
+   html.boot-done when the app is ready. */
+html { --skel: rgba(0,0,0,.08); }
+html[data-theme="dark"] { --skel: rgba(255,255,255,.11); }
+
+.boot .app { pointer-events: none; }
+.boot .work:not([style]) { visibility: hidden; } /* never a frame with the boxes in the wrong places */
+
+/* one look for every tile. They wait a moment, so a quick load goes straight to the real thing */
+.boot :is([data-i]:empty, #orb, #emptyText, #speedLabel, #count, .b.pp, .b.play),
+.boot :is(.tabs, .pads, .ver):empty::before {
+  background: var(--skel); color: transparent; border-radius: 6px;
+  animation: skelIn .25s ease .12s backwards, skelBreathe 1.1s ease-in-out .4s infinite alternate;
+}
+@keyframes skelIn { from { opacity: 0; } }
+@keyframes skelBreathe { to { opacity: .5; } }
+
+.boot [data-i]:empty { flex: none; width: 20px; height: 20px; }
+.boot :is(.b, .hb) [data-i]:empty { width: 22px; height: 22px; }
+.boot :is(#pasteBtn, #playBtn) { border-radius: var(--t-r-primary); }
+.boot .b:is(.pp, .play) [data-i] { display: none; }
+.boot #orb { width: 30px; height: 30px; border-radius: 50%; }
+.boot :is(#emptyText, #speedLabel) { line-height: 1; }
+.boot #emptyText { margin: 5px 0; } /* the tile is slimmer than the line of text it holds the place of */
+.boot :is(.tabs, .pads, .ver):empty::before { content: ""; display: block; }
+.boot .tabs:empty::before { width: 84px; height: 36px; border-radius: var(--t-r-tab); }
+.boot .pads:empty::before { width: 148px; height: 17px; margin: 25px 28px; }
+.boot .ver:empty::before { content: "v3.2.36"; } /* only for its size */
+
+@media (max-width: 767px) {
+  .boot .ib [data-i]:empty { width: 18px; height: 18px; }
+  .boot .hb [data-i]:empty { width: 20px; height: 20px; }
+  .boot .b [data-i]:empty { width: 26px; height: 26px; }
+  .boot #orb { width: 28px; height: 28px; }
+  .boot .tabs:empty::before { width: 72px; height: 32px; }
+  .boot .pads:empty::before { margin: 19px 16px; }
+}
+
+/* the glows arrive with the rest */
+.glow, .halo { transition: opacity .6s ease; }
+.boot :is(.glow, .halo) { opacity: 0; }
+.boot-done :is(.hb svg, .b svg, .ib svg, .grip svg, .bar-grip svg, .empty, #orb, .tabs, .pads, #speedLabel, #count, .ver) { animation: fadeIn .35s ease backwards; }
+
+/* the scripts never arrived: no more breathing, and the playback box says so */
+.boot-failed * { animation: none !important; }
+.boot-failed #emptyText { background: none; color: var(--t-ink); line-height: inherit; }

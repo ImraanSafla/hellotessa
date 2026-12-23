@@ -6,13 +6,16 @@
 <title>Tessa</title>
 <meta name="description" content="Tessa reads your text aloud, with the sentence and word highlighted. Free, and nothing leaves your device.">
 <script src="js/sun.js"></script>
+<script src="js/grid.js"></script>
 <script>
 // Set light or dark before the first paint, so the page never flashes the wrong theme.
 try {
   var s = JSON.parse(localStorage.getItem("tessa.settings.v1") || "{}") || {};
   document.documentElement.dataset.theme = tessaSun.theme(s, Date.now());
 } catch (e) { document.documentElement.dataset.theme = "light"; }
+document.documentElement.classList.add("boot"); // the loading skeleton (css/boot.css), until the scripts are ready
 </script>
+<style>html[data-theme="dark"] { color-scheme: dark; }</style>
 <link rel="icon" href="icons/favicon-light.png" type="image/png" sizes="96x96">
 <link rel="icon" href="icons/favicon-dark.png" type="image/png" sizes="96x96" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icons/app-180.png">
@@ -24,6 +27,29 @@ try {
 <link rel="stylesheet" href="css/ocean-marble.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/phone.css">
+<link rel="stylesheet" href="css/boot.css">
+<!-- every script at once, instead of each one asking for the next -->
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/settings.js">
+<link rel="modulepreload" href="js/layout.js">
+<link rel="modulepreload" href="js/icons.js">
+<link rel="modulepreload" href="js/icons-dom.js">
+<link rel="modulepreload" href="js/motion.js">
+<link rel="modulepreload" href="js/ocean-marble.js">
+<link rel="modulepreload" href="js/popups.js">
+<link rel="modulepreload" href="js/ambient.js">
+<link rel="modulepreload" href="js/phone.js">
+<link rel="modulepreload" href="js/media.js">
+<link rel="modulepreload" href="js/player.js">
+<link rel="modulepreload" href="js/text.js">
+<link rel="modulepreload" href="js/voice-device.js">
+<link rel="modulepreload" href="js/highlight.js">
+<link rel="modulepreload" href="js/speed.js">
+<link rel="modulepreload" href="js/scratchpad.js">
+<link rel="modulepreload" href="js/arrange.js">
+<link rel="modulepreload" href="js/clean.js">
+<link rel="modulepreload" href="js/voice-natural.js">
+<link rel="modulepreload" href="js/version.js">
 </head>
 <body>
 <div class="sheet" aria-hidden="true"><div class="glow" aria-hidden="true"><div class="glow-move" id="glow"><span class="glow-a t-drift"></span><span class="glow-b t-drift2"></span></div></div></div>
@@ -49,7 +75,7 @@ try {
   </header>
 
   <main class="work" id="work">
-    <section class="box" id="playback" aria-label="Playback">
+    <section class="box is-empty" id="playback" aria-label="Playback">
       <div class="box-head">
         <button type="button" class="grip" data-swap="playback" aria-label="Swap the boxes" data-tip="Click to swap, drag to move" data-i="grip"></button>
         <h2 class="box-label">Playback</h2>
@@ -58,7 +84,7 @@ try {
         <button type="button" class="ib tb" data-expand="playback" aria-label="Expand playback" data-tip="Expand playback"><span data-i="expand"></span></button>
       </div>
       <div class="box-body read" id="read" role="region" tabindex="0" aria-label="Text being read">
-        <p class="empty" id="readEmpty"><span data-i="paste"></span>Paste something and press play</p>
+        <p class="empty" id="readEmpty"><span data-i="paste"></span><span id="emptyText">Paste something and press play</span></p>
       </div>
       <textarea class="paste-here" id="pasteHere" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Press and hold to paste" placeholder="Press and hold here, then tap Paste" hidden></textarea>
       <div class="box-foot">
@@ -153,6 +179,10 @@ try {
       <div class="box-foot box-foot-row"><button type="button" class="ver" id="verBtn" aria-haspopup="dialog" aria-expanded="false"></button><span class="num" id="count">0 words</span></div>
     </section>
   </main>
+  <script>
+  // the boxes go to their saved places straight away, so nothing moves when the app is ready
+  tessaPlace(tessaGrid(typeof s === "object" && s || {}));
+  </script>
 </div>
 
 <button type="button" class="sidetab tb" id="sidetab" hidden>
@@ -176,6 +206,16 @@ try {
 try { history.scrollRestoration = "manual"; } catch (e) { /* old browser */ }
 if (matchMedia("(max-width: 767px)").matches) scrollTo(0, 120);
 </script>
-<script type="module" src="js/main.js"></script>
+<script>
+import("./js/main.js").then(function () {
+  var c = document.documentElement.classList;
+  c.replace("boot", "boot-done"); // the real thing fades in where the skeleton was
+  setTimeout(function () { c.remove("boot-done"); }, 600);
+}, function (err) {
+  console.error(err);
+  document.documentElement.classList.add("boot-failed");
+  document.getElementById("emptyText").textContent = "Tessa couldn't load. Check your connection, then reload the page.";
+});
+</script>
 </body>
 </html>

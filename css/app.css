@@ -302,6 +302,8 @@ html.rm *, html.rm *::before, html.rm *::after { animation: none !important; tra
   height: 34px; margin-left: 6px; padding: 0 12px 0 10px; border: 0; border-radius: 999px; white-space: nowrap;
   background-color: var(--t-button); color: var(--t-ink); font: 600 14px var(--t-font); font-variant-numeric: tabular-nums;
 }
+/* it turns up a moment after the rest, so it fades in */
+.getv { animation: fadeIn .3s ease; }
 .getv svg { width: 18px; height: 18px; }
 .getv-fill { position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--t-accent) 26%, transparent); border-radius: inherit; clip-path: inset(0 calc(100% - var(--got, 0%)) 0 0); transition: clip-path .3s ease; }
 .getv.loading { padding: 0 14px; cursor: default; }
