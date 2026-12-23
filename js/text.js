@@ -4,6 +4,8 @@
 
 // Abbreviations that never end a sentence (the next word belongs to the same sentence).
 const NEVER_ENDS = /(?:^|\s|\()(?:Mr|Mrs|Ms|Mx|Dr|Prof|Sr|Jr|Rev|Gen|Col|Capt|Lt|Sgt|Hon|vs|approx|incl|e\.g|i\.e|cf|Fig|Vol)\.\s*$/i;
+// Ends in the middle of a web address: no space after it, so the address carries on.
+const IN_LINK = /(?:https?:\/\/|www\.)\S*$/i;
 
 const sentenceSplitter = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter("en", { granularity: "sentence" }) : null;
 
@@ -18,11 +20,11 @@ function splitSentences(text) {
     let m;
     while ((m = re.exec(text)) && m[0]) parts.push([m.index, m.index + m[0].length]);
   }
-  // join a piece onto the next when it ends with a title or "e.g." and the next starts mid-sentence
+  // join a piece onto the next when the break falls inside a web address (its ? isn't a question), or it ends with a title or "e.g." and the next starts mid-sentence
   const out = [];
   for (const p of parts) {
     const prev = out[out.length - 1];
-    if (prev && NEVER_ENDS.test(text.slice(prev[0], prev[1]))) prev[1] = p[1];
+    if (prev && (NEVER_ENDS.test(text.slice(prev[0], prev[1])) || IN_LINK.test(text.slice(prev[0], prev[1])))) prev[1] = p[1];
     else out.push([...p]);
   }
   return out;
