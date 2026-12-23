@@ -175,6 +175,7 @@ svg { display: block; flex: none; }
 .bar-grip { flex: none; display: flex; width: 24px; height: 24px; justify-content: center; color: var(--t-faint); cursor: grab; }
 .bar-grip svg { width: 20px; height: 20px; }
 .only-phone { display: none !important; }
+@media (max-width: 767px), (hover: none) { .only-desktop { display: none !important; } } /* phones and tablets can't use it */
 
 /* vertical toolbar (left position) */
 .bar-wrap.vertical { align-self: start; justify-self: start; }

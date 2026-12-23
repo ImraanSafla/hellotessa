@@ -1,5 +1,5 @@
 // Tessa: starts everything and wires the parts together.
-import { VERSION, BUILD, DATE } from "./version.js";
+import { VERSION, BUILD, DATE, PLUGIN } from "./version.js";
 import { icon } from "./icons-dom.js";
 import { oceanMarble } from "./ocean-marble.js";
 import { settings, setSettings } from "./settings.js";
@@ -387,6 +387,12 @@ $("verBtn").textContent = `v${VERSION}.${BUILD}`;
 $("verBtn").setAttribute("aria-label", `v${VERSION}.${BUILD}, about Tessa`);
 $("aboutTitle").textContent = `Tessa ${VERSION}.${BUILD}`;
 $("aboutBuild").textContent = DATE;
+// the browser plugin, for computers only
+const pluginBtn = $("pluginBtn");
+pluginBtn.href = `plugin/tessa-plugin.zip?v=${PLUGIN}`;
+pluginBtn.download = `Tessa plugin ${PLUGIN}.zip`;
+pluginBtn.dataset.tip = `Download browser plugin v${PLUGIN}`;
+pluginBtn.setAttribute("aria-label", pluginBtn.dataset.tip);
 function toggleAbout() {
   const pop = $("aboutPop"), btn = $("verBtn");
   togglePop(pop, btn);

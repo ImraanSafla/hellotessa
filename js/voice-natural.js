@@ -123,7 +123,7 @@ function dropAllBut(keep) {
 }
 const gain = { Maeve: { v: 0, n: 0 }, Russell: { v: 0, n: 0 } };
 
-function key(s, mode, voice) { return `${voice}|${mode}|${s.text}`; }
+function key(s, mode, voice) { return `${voice}|${mode}|${s.endsLine ? "line" : ""}|${s.text}`; }
 
 // The words as the voice should say them, and which of our words each spoken word belongs to.
 function spoken(s) {
@@ -135,6 +135,21 @@ function spoken(s) {
     for (const part of say.split(/\s+/).filter(Boolean)) { pieces.push(part); owner.push(k); }
   });
   return { text: pieces.join(" "), pieces, owner };
+}
+
+// The voice leaves over half a second of silence after every sentence, which drags. Cut it down to a short breath,
+// a little longer at the end of a line or paragraph. These are seconds at 1x; they shrink with the speed.
+const BREATH = 0.3, LINE_BREATH = 0.45, LEAD = 0.06;
+function trimmed(pcm, breath) {
+  let a = 0, b = pcm.length - 1;
+  while (a < b && Math.abs(pcm[a]) < 0.02) a++; // the start can hold a faint tick, so listen for something louder there
+  while (b > a && Math.abs(pcm[b]) < 0.003) b--;
+  if (a >= b) return { pcm, cut: 0, speech: pcm.length / RATE };
+  a = Math.max(0, a - Math.round(LEAD * RATE));
+  const out = new Float32Array(b + 1 - a + Math.round(breath * RATE)); // the rest stays silent
+  out.set(pcm.subarray(a, b + 1));
+  for (let i = 0, n = 120; i < n; i++) out[i] *= i / n; // 5 ms, so the cut never clicks
+  return { pcm: out, cut: a / RATE, speech: (b + 1 - a) / RATE };
 }
 
 function wav(pcm) {
@@ -155,18 +170,19 @@ function render(s, mode, voice, urgent = false) {
     if (!text) return { silent: true, starts: s.words.map(() => 0), length: 0 };
     const t0 = performance.now();
     const r = await engine.speak(text, { voice, speed: mode === "fast" ? FAST_PACE : 1 });
-    const length = r.audio.length / r.sampleRate;
+    const made = r.audio.length / r.sampleRate / ((performance.now() - t0) / 1000);
+    const { pcm, cut, speech } = trimmed(r.audio, s.endsLine ? LINE_BREATH : BREATH);
+    const length = pcm.length / RATE;
     // our word k starts when the first spoken word that belongs to it starts
     const starts = s.words.map(() => null);
     const n = r.words.length, m = owner.length;
     r.words.forEach((w, j) => {
       const k2 = owner[n === m ? j : Math.min(m - 1, Math.round(j * m / Math.max(1, n)))];
-      if (k2 !== undefined && starts[k2] === null) starts[k2] = w.start;
+      if (k2 !== undefined && starts[k2] === null) starts[k2] = Math.max(0, w.start - cut);
     });
     for (let k3 = starts.length - 1, next = length; k3 >= 0; k3--) starts[k3] = starts[k3] ?? next, next = starts[k3];
-    const made = length / ((performance.now() - t0) / 1000);
     quick = quick ? quick * 0.7 + made * 0.3 : made;
-    return { url: wav(r.audio), starts, length };
+    return { url: wav(pcm), starts, length, speech };
   }, urgent);
   clips.set(k, job);
   job.catch(() => clips.delete(k));
@@ -182,8 +198,8 @@ async function gainFor(s, voice, urgent = false) {
   const g = gain[voice] || (gain[voice] = { v: 0, n: 0 });
   if (g.n >= 3 && quick < 8) return g.v;
   const [a, b] = await Promise.all([render(s, "normal", voice, urgent), render(s, "fast", voice, urgent)]);
-  if (a.length > 1 && b.length > 0.5) {
-    const exact = a.length / b.length;
+  if (a.speech > 1 && b.speech > 0.5) {
+    const exact = a.speech / b.speech;
     if (g.n < 20) { g.v = (g.v * g.n + exact) / (g.n + 1); g.n++; }
     return exact;
   }

@@ -30,7 +30,7 @@ function splitSentences(text) {
 
 /**
  * parse(text) gives:
- *   { text, paragraphs: [[sentenceIndex...]], sentences: [{ i, first, start, end, text, words: [{ start, end, text }] }], words: total }
+ *   { text, paragraphs: [[sentenceIndex...]], sentences: [{ i, first, start, end, text, words: [{ start, end, text }], endsLine? }], words: total }
  * start and end are character positions in the original text.
  */
 export function parse(text) {
@@ -56,7 +56,7 @@ export function parse(text) {
       sentences.push(s);
       para.push(s.i);
     }
-    if (para.length) paragraphs.push(para);
+    if (para.length) { sentences[para.at(-1)].endsLine = true; paragraphs.push(para); }
   }
   return { text, paragraphs, sentences, words: wordCount };
 }
