@@ -140,7 +140,6 @@ export function createPlayer({ speed = 1.5, voice = "Maeve", unlock } = {}) {
       if (e === engine) { nextEngine = null; return; }
       if (playing) nextEngine = e; else { engine = e; emit("engine"); }
     },
-    get engine() { return engine; },
     get pace() { return pace.wps; },
   };
   return api;

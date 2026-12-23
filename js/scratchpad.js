@@ -182,7 +182,7 @@ export function createScratchpad({ tabsEl, padsEl, countEl, newBtn, onSend, onTi
   function send(note) {
     const has = n => n && notes.includes(n) && n.ta.value.trim();
     const pick = note || [lastEdited, active, ...[...notes].sort((a, b) => b.edited - a.edited)].find(has) || active;
-    onSend(pick?.ta.value || "", pick);
+    onSend(pick?.ta.value || "");
   }
 
   // the bin: empties the open note. Done as an edit, so Cmd+Z brings the text back.
@@ -198,9 +198,7 @@ export function createScratchpad({ tabsEl, padsEl, countEl, newBtn, onSend, onTi
   newBtn.addEventListener("click", () => add());
 
   return {
-    add, send, select, close, clearActive,
-    get notes() { return notes; },
-    get active() { return active; },
+    add, send, select, clearActive,
     hasText: () => notes.some(n => n.ta.value.trim()),
     focus: () => active?.ta.focus({ preventScroll: true }),
   };

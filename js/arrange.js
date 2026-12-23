@@ -32,7 +32,7 @@ export function createArrange({ player, onChange }) {
     let over = null, away = false;
     const place = ev => {
       wrapG.style.transform = `translate(${ev.clientX - grab.x}px, ${ev.clientY - grab.y}px)`;
-// a grip can start inside someone else's area, so a small slip still counts as home
+      // a grip can start inside someone else's area, so a small slip still counts as home
       away ||= Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) > 48;
       const at = slots.findIndex(s => ev.clientX >= s.rect.left - 8 && ev.clientX <= s.rect.right + 8 && ev.clientY >= s.rect.top - 8 && ev.clientY <= s.rect.bottom + 8);
       const own = slots.findIndex(s => s.id === home), hit = away || own < 0 ? at : own;

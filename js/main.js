@@ -28,7 +28,6 @@ if (params.get("transparency") === "reduce") root.classList.add("rt");
 let ambient = null; // the living background, started at the end
 
 // ---------- icons ----------
-
 function fillIcons(scope = document) {
   scope.querySelectorAll("[data-i]").forEach(el => el.replaceChildren(icon(el.dataset.i)));
 }
@@ -397,7 +396,7 @@ function toggleAbout() {
   pop.style.top = `${below ? r.bottom + 14 : r.top - h - 14}px`;
 }
 
-// ---------- living background: drifts to whatever you're busy with (js/ambient.js) ----------
+// ---------- the window changes size ----------
 addEventListener("resize", () => { if (isOpen($("aboutPop"))) closePop({ focus: false }); settle(); drawSend(); ambient?.place({ now: true }); });
 
 // ---------- tooltip: name and shortcut, for mouse and keyboard ----------

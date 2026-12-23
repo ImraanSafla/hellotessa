@@ -47,5 +47,5 @@ export function createAmbient({ isPlaying, openPop }) {
   }
   setInterval(look, 500);
 
-  return { place, get at() { return at; } };
+  return { place };
 }
